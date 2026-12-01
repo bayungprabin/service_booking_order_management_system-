@@ -17,6 +17,7 @@ from app.schemas.service import (
     ServiceResponse,
     ServiceUpdateRequest,
 )
+from app.schemas.errors import error_responses
 from app.services.service import (
     create_service,
     get_public_service,
@@ -30,7 +31,12 @@ from app.services.service import (
 router = APIRouter(prefix="/services", tags=["services"])
 
 
-@router.get("", response_model=ServicePageResponse)
+@router.get(
+    "",
+    response_model=ServicePageResponse,
+    summary="Browse active services",
+    responses=error_responses(422, 500),
+)
 def list_services(
     filters: Annotated[ServiceFilters, Query()],
     db: Session = Depends(get_db),
@@ -41,7 +47,12 @@ def list_services(
     )
 
 
-@router.get("/{service_id}", response_model=ServiceResponse)
+@router.get(
+    "/{service_id}",
+    response_model=ServiceResponse,
+    summary="Get an active service",
+    responses=error_responses(404, 500),
+)
 def read_service(service_id: int, db: Session = Depends(get_db)) -> Service:
     return get_public_service(db, service_id)
 
@@ -50,6 +61,8 @@ def read_service(service_id: int, db: Session = Depends(get_db)) -> Service:
     "",
     response_model=ServiceResponse,
     status_code=status.HTTP_201_CREATED,
+    summary="Create a service",
+    responses=error_responses(401, 403, 422, 500),
 )
 def create(
     payload: ServiceCreateRequest,
@@ -59,7 +72,12 @@ def create(
     return create_service(db, payload)
 
 
-@router.patch("/{service_id}", response_model=ServiceResponse)
+@router.patch(
+    "/{service_id}",
+    response_model=ServiceResponse,
+    summary="Update a service",
+    responses=error_responses(401, 403, 404, 422, 500),
+)
 def update(
     service_id: int,
     payload: ServiceUpdateRequest,
@@ -69,7 +87,12 @@ def update(
     return update_service(db, service_id, payload)
 
 
-@router.patch("/{service_id}/price", response_model=ServiceResponse)
+@router.patch(
+    "/{service_id}/price",
+    response_model=ServiceResponse,
+    summary="Update a service price",
+    responses=error_responses(401, 403, 404, 422, 500),
+)
 def update_price(
     service_id: int,
     payload: PriceUpdateRequest,
@@ -79,7 +102,12 @@ def update_price(
     return update_service_price(db, service_id, payload.price)
 
 
-@router.patch("/{service_id}/availability", response_model=ServiceResponse)
+@router.patch(
+    "/{service_id}/availability",
+    response_model=ServiceResponse,
+    summary="Change service availability",
+    responses=error_responses(401, 403, 404, 422, 500),
+)
 def update_availability(
     service_id: int,
     payload: AvailabilityUpdateRequest,
@@ -89,7 +117,12 @@ def update_availability(
     return update_service_availability(db, service_id, payload.is_active)
 
 
-@router.delete("/{service_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{service_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Soft-delete a service",
+    responses=error_responses(401, 403, 404, 500),
+)
 def delete(
     service_id: int,
     db: Session = Depends(get_db),

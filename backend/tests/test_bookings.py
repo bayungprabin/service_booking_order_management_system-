@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -519,6 +519,44 @@ def test_admin_booking_filters_sort_and_pagination(
         params={"date_from": day_after.isoformat(), "date_to": tomorrow.isoformat()},
     )
     assert invalid_range.status_code == 422
+
+
+def test_booking_list_query_count_does_not_grow_with_result_size(
+    client: TestClient,
+    engine: Engine,
+    identities: dict[str, tuple[int, str]],
+    service_id: int,
+) -> None:
+    customer_id, token = identities["Booking Customer"]
+    for offset in range(8):
+        create_booking(
+            engine,
+            customer_id,
+            service_id,
+            start_time=time(10 + offset),
+        )
+
+    statements: list[str] = []
+
+    def count_query(
+        _connection: object,
+        _cursor: object,
+        statement: str,
+        _parameters: object,
+        _context: object,
+        _executemany: bool,
+    ) -> None:
+        statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", count_query)
+    try:
+        response = client.get("/bookings", headers=headers((customer_id, token)))
+    finally:
+        event.remove(engine, "before_cursor_execute", count_query)
+
+    assert response.status_code == 200
+    assert len(response.json()["items"]) == 8
+    assert len(statements) == 3
 
 
 def test_admin_booking_access_and_admin_user_list(

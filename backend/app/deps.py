@@ -1,7 +1,7 @@
 import jwt
 from collections.abc import Awaitable, Callable
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,11 +10,14 @@ from app.db.session import get_db
 from app.models.enums import UserRole
 from app.models.user import User
 
-bearer_scheme = HTTPBearer(auto_error=False)
+bearer_scheme = OAuth2PasswordBearer(
+    tokenUrl="/auth/token",
+    auto_error=False,
+)
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    token: str | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
     unauthorized = HTTPException(
@@ -22,11 +25,11 @@ def get_current_user(
         detail="Invalid or expired authentication credentials.",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    if credentials is None or credentials.scheme.lower() != "bearer":
+    if token is None:
         raise unauthorized
 
     try:
-        user_id = decode_access_token(credentials.credentials)
+        user_id = decode_access_token(token)
     except jwt.InvalidTokenError:
         raise unauthorized from None
 

@@ -12,6 +12,7 @@ from app.schemas.booking import (
     BookingResponse,
     BookingStatusRequest,
 )
+from app.schemas.errors import error_responses
 from app.services.booking import (
     get_admin_booking,
     list_admin_bookings,
@@ -25,7 +26,12 @@ router = APIRouter(
 )
 
 
-@router.get("", response_model=BookingPageResponse)
+@router.get(
+    "",
+    response_model=BookingPageResponse,
+    summary="List and filter all bookings",
+    responses=error_responses(401, 403, 422, 500),
+)
 def list_all(
     filters: Annotated[AdminBookingFilters, Query()],
     db: Session = Depends(get_db),
@@ -36,12 +42,22 @@ def list_all(
     )
 
 
-@router.get("/{booking_id}", response_model=BookingResponse)
+@router.get(
+    "/{booking_id}",
+    response_model=BookingResponse,
+    summary="Get any booking by ID",
+    responses=error_responses(401, 403, 404, 500),
+)
 def read(booking_id: int, db: Session = Depends(get_db)) -> BookingResponse:
     return get_admin_booking(db, booking_id)
 
 
-@router.patch("/{booking_id}/status", response_model=BookingResponse)
+@router.patch(
+    "/{booking_id}/status",
+    response_model=BookingResponse,
+    summary="Change a booking status",
+    responses=error_responses(401, 403, 404, 409, 422, 500),
+)
 def update_status(
     booking_id: int,
     payload: BookingStatusRequest,

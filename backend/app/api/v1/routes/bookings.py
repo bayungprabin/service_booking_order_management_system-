@@ -13,6 +13,7 @@ from app.schemas.booking import (
     BookingResponse,
     CustomerBookingFilters,
 )
+from app.schemas.errors import error_responses
 from app.services.booking import (
     cancel_customer_booking,
     create_booking,
@@ -27,6 +28,8 @@ router = APIRouter(prefix="/bookings", tags=["bookings"])
     "",
     response_model=BookingResponse,
     status_code=status.HTTP_201_CREATED,
+    summary="Create a customer booking",
+    responses=error_responses(401, 403, 404, 409, 422, 500),
 )
 def create(
     payload: BookingCreateRequest,
@@ -36,7 +39,12 @@ def create(
     return create_booking(db, current_user, payload)
 
 
-@router.get("", response_model=BookingPageResponse)
+@router.get(
+    "",
+    response_model=BookingPageResponse,
+    summary="List the customer's bookings",
+    responses=error_responses(401, 403, 422, 500),
+)
 def list_own(
     filters: Annotated[CustomerBookingFilters, Query()],
     db: Session = Depends(get_db),
@@ -48,7 +56,12 @@ def list_own(
     )
 
 
-@router.get("/{booking_id}", response_model=BookingResponse)
+@router.get(
+    "/{booking_id}",
+    response_model=BookingResponse,
+    summary="Get a booking owned by the customer",
+    responses=error_responses(401, 403, 404, 500),
+)
 def read_own(
     booking_id: int,
     db: Session = Depends(get_db),
@@ -57,7 +70,12 @@ def read_own(
     return get_customer_booking(db, current_user.id, booking_id)
 
 
-@router.post("/{booking_id}/cancel", response_model=BookingResponse)
+@router.post(
+    "/{booking_id}/cancel",
+    response_model=BookingResponse,
+    summary="Cancel an eligible customer booking",
+    responses=error_responses(401, 403, 404, 409, 500),
+)
 def cancel(
     booking_id: int,
     db: Session = Depends(get_db),

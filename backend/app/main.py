@@ -1,31 +1,68 @@
 import logging
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.routes.admin_bookings import router as admin_bookings_router
 from app.api.v1.routes.auth import router as auth_router
 from app.api.v1.routes.bookings import router as bookings_router
 from app.api.v1.routes.services import router as services_router
 from app.api.v1.routes.users import router as users_router
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
-from app.core.logging import configure_logging
+from app.core.logging import RequestLoggingMiddleware, configure_logging
+from app.schemas.errors import error_responses
 from app.schemas.health import HealthResponse
 
 settings = get_settings()
 configure_logging(settings.log_level)
 
 logger = logging.getLogger(__name__)
-app = FastAPI(title=settings.app_name)
-register_exception_handlers(app)
-app.include_router(auth_router)
-app.include_router(services_router)
-app.include_router(bookings_router)
-app.include_router(admin_bookings_router)
-app.include_router(users_router)
-logger.info("Application configured for %s", settings.environment)
 
 
-@app.get("/health", response_model=HealthResponse)
-async def health() -> HealthResponse:
-    return HealthResponse(status="ok")
+def create_app(app_settings: Settings | None = None) -> FastAPI:
+    selected_settings = app_settings or get_settings()
+    application = FastAPI(
+        title=selected_settings.app_name,
+        openapi_tags=[
+            {"name": "health", "description": "API availability checks."},
+            {"name": "auth", "description": "Registration and token authentication."},
+            {"name": "services", "description": "Public browsing and service management."},
+            {"name": "bookings", "description": "Customer booking operations."},
+            {
+                "name": "admin bookings",
+                "description": "Administrator booking management.",
+            },
+            {"name": "users", "description": "Administrator user management."},
+        ],
+    )
+    register_exception_handlers(application)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=selected_settings.cors_allowed_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    application.add_middleware(RequestLoggingMiddleware)
+    application.include_router(auth_router)
+    application.include_router(services_router)
+    application.include_router(bookings_router)
+    application.include_router(admin_bookings_router)
+    application.include_router(users_router)
+
+    @application.get(
+        "/health",
+        response_model=HealthResponse,
+        tags=["health"],
+        summary="Check API health",
+        responses=error_responses(500),
+    )
+    async def health() -> HealthResponse:
+        return HealthResponse(status="ok")
+
+    logger.info("Application configured for %s", selected_settings.environment)
+    return application
+
+
+app = create_app(settings)

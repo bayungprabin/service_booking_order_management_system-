@@ -25,7 +25,9 @@ Create the first administrator interactively (the password is not echoed):
 docker compose exec backend python -m app.seed_admin
 ```
 
-Authentication endpoints are available at `POST /auth/register`, `POST /auth/login`, and `GET /auth/me`. New registrations always receive the `CUSTOMER` role. Login returns a bearer access token; the signing key and expiry are configured with `JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES`.
+Authentication endpoints are available at `POST /auth/register`, `POST /auth/login`, `POST /auth/token`, and `GET /auth/me`. New registrations always receive the `CUSTOMER` role. JSON clients can use `/auth/login`; Swagger's OAuth2 password flow uses the form-encoded `/auth/token` endpoint with the email in its `username` field. Open `http://localhost:8000/docs` and use **Authorize** to sign in. The signing key and expiry are configured with `JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES`.
+
+Set `CORS_ORIGINS` to a comma-separated list of allowed browser origins, for example `http://localhost:3000,https://booking.example.com`. It defaults to empty, so cross-origin browser access is disabled until configured. Each request is logged with its method, path, status, and duration; query strings and request credentials are not logged. API errors use a JSON object with `detail` and `code`.
 
 Public service browsing is available at `GET /services` and `GET /services/{service_id}`. The list endpoint only returns active services and supports `search`, `min_price`, `max_price`, `sort_by` (`id`, `name`, `price`, `duration_minutes`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`. It returns `{items, total, page, size}`. Public detail requests return `404` for missing or inactive services.
 
@@ -43,7 +45,7 @@ Run the backend tests locally with:
 
 ```sh
 python3 -m pip install -r backend/requirements-dev.txt
-PYTHONPATH=backend python3 -m pytest backend/tests
+PYTHONPATH=backend python3 -m pytest backend/tests --cov=app --cov-report=term-missing
 ```
 
 The backend reads `DATABASE_URL` from its environment. Set the same local database credentials in `DATABASE_URL` and the `POSTGRES_*` variables when you change the defaults.

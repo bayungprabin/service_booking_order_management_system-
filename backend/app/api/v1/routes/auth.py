@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.deps import get_current_user
@@ -12,6 +13,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserResponse,
 )
+from app.schemas.errors import error_responses
 from app.services.auth import authenticate_user, create_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -21,6 +23,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
+    summary="Register a customer account",
+    responses=error_responses(409, 422, 500),
 )
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
     return create_user(
@@ -32,7 +36,12 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
     )
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    summary="Log in with JSON credentials",
+    responses=error_responses(401, 422, 500),
+)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
     user = authenticate_user(
         db, email=str(payload.email), password=payload.password
@@ -40,7 +49,35 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     return TokenResponse(access_token=create_access_token(user.id))
 
 
-@router.get("/me", response_model=UserResponse)
+@router.post(
+    "/token",
+    response_model=TokenResponse,
+    summary="Exchange OAuth2 password credentials for a token",
+    responses=error_responses(401, 422, 500),
+)
+def issue_oauth_token(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    try:
+        user = authenticate_user(
+            db, email=form_data.username, password=form_data.password
+        )
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from None
+    return TokenResponse(access_token=create_access_token(user.id))
+
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    summary="Get the authenticated user",
+    responses=error_responses(401, 500),
+)
 def read_current_user(
     current_user: User = Depends(get_current_user),
 ) -> User:

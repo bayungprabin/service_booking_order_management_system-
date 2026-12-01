@@ -8,7 +8,7 @@ Build the service booking and order management system using the stack and rules 
 - Use JWT access tokens with expiry, bcrypt or passlib password hashing, and RBAC roles `CUSTOMER` and `ADMIN`.
 - Use `pydantic-settings` for environment-based configuration. Keep secrets out of source code.
 - Use Docker and Docker Compose for infrastructure.
-- Use TypeScript and Tailwind CSS with the frontend framework already configured in the repository: Next.js App Router or React with Vite. Do not combine them or introduce the second option.
+- Use TypeScript and Tailwind CSS with the frontend framework already configured in the repository: Next.js App Router with Vite. Do not combine them or introduce the second option.
 - Keep backend code under `backend/app/`. Put versioned routes in `api/v1/routes`, configuration, security, logging, and exceptions in `core`, session and base setup in `db`, ORM models in `models`, Pydantic types in `schemas`, business logic in `services`, dependencies in `deps.py`, and app startup in `main.py`.
 - Keep routes thin. Put business logic in `services/`. Add a `repositories/` layer only when the existing code or requested change calls for it.
 - Put backend tests in `backend/tests` and migrations in `backend/alembic`.

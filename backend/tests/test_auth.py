@@ -73,6 +73,30 @@ def test_register_login_and_get_current_user(client: TestClient) -> None:
     assert "hashed_password" not in current_user.json()
 
 
+def test_oauth2_password_form_token_endpoint(client: TestClient) -> None:
+    client.post(
+        "/auth/register",
+        json={
+            "email": "oauth@example.com",
+            "full_name": "OAuth Customer",
+            "password": "a-secure-password",
+        },
+    )
+
+    token_response = client.post(
+        "/auth/token",
+        data={"username": "oauth@example.com", "password": "a-secure-password"},
+    )
+
+    assert token_response.status_code == 200
+    token = token_response.json()["access_token"]
+    current_user = client.get(
+        "/auth/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert current_user.status_code == 200
+    assert current_user.json()["email"] == "oauth@example.com"
+
+
 def test_duplicate_registration_and_invalid_password_return_conflicts(
     client: TestClient,
 ) -> None:
