@@ -20,6 +20,10 @@ def get_current_user(
     token: str | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    return get_current_user_from_token(token, db)
+
+
+def get_current_user_from_token(token: str | None, db: Session) -> User:
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired authentication credentials.",

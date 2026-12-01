@@ -1,17 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.deps import require_role
 from app.models.enums import BookingStatus, UserRole
+from app.realtime.booking_events import booking_event_connections
 from app.schemas.booking import (
     AdminBookingPageResponse,
     AdminBookingResponse,
     AdminBookingFilters,
     BookingStatusRequest,
 )
+from app.schemas.booking_events import BookingStatusChangedEvent
 from app.schemas.errors import error_responses
 from app.services.booking import (
     get_admin_booking,
@@ -61,6 +63,12 @@ def read(booking_id: int, db: Session = Depends(get_db)) -> AdminBookingResponse
 def update_status(
     booking_id: int,
     payload: BookingStatusRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ) -> AdminBookingResponse:
-    return transition_booking_status(db, booking_id, payload.status)
+    booking = transition_booking_status(db, booking_id, payload.status)
+    background_tasks.add_task(
+        booking_event_connections.broadcast,
+        BookingStatusChangedEvent(booking_id=booking.id, status=booking.status),
+    )
+    return booking

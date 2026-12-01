@@ -1,18 +1,20 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.deps import require_role
 from app.models.enums import UserRole
 from app.models.user import User
+from app.realtime.booking_events import booking_event_connections
 from app.schemas.booking import (
     BookingCreateRequest,
     BookingPageResponse,
     BookingResponse,
     CustomerBookingFilters,
 )
+from app.schemas.booking_events import BookingStatusChangedEvent
 from app.schemas.errors import error_responses
 from app.services.booking import (
     cancel_customer_booking,
@@ -78,7 +80,13 @@ def read_own(
 )
 def cancel(
     booking_id: int,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.CUSTOMER)),
 ) -> BookingResponse:
-    return cancel_customer_booking(db, current_user.id, booking_id)
+    booking = cancel_customer_booking(db, current_user.id, booking_id)
+    background_tasks.add_task(
+        booking_event_connections.broadcast,
+        BookingStatusChangedEvent(booking_id=booking.id, status=booking.status),
+    )
+    return booking
