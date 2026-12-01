@@ -7,9 +7,9 @@ from app.db.session import get_db
 from app.deps import require_role
 from app.models.enums import BookingStatus, UserRole
 from app.schemas.booking import (
+    AdminBookingPageResponse,
+    AdminBookingResponse,
     AdminBookingFilters,
-    BookingPageResponse,
-    BookingResponse,
     BookingStatusRequest,
 )
 from app.schemas.errors import error_responses
@@ -28,33 +28,33 @@ router = APIRouter(
 
 @router.get(
     "",
-    response_model=BookingPageResponse,
+    response_model=AdminBookingPageResponse,
     summary="List and filter all bookings",
     responses=error_responses(401, 403, 422, 500),
 )
 def list_all(
     filters: Annotated[AdminBookingFilters, Query()],
     db: Session = Depends(get_db),
-) -> BookingPageResponse:
+) -> AdminBookingPageResponse:
     items, total = list_admin_bookings(db, filters)
-    return BookingPageResponse(
+    return AdminBookingPageResponse(
         items=items, total=total, page=filters.page, size=filters.size
     )
 
 
 @router.get(
     "/{booking_id}",
-    response_model=BookingResponse,
+    response_model=AdminBookingResponse,
     summary="Get any booking by ID",
     responses=error_responses(401, 403, 404, 500),
 )
-def read(booking_id: int, db: Session = Depends(get_db)) -> BookingResponse:
+def read(booking_id: int, db: Session = Depends(get_db)) -> AdminBookingResponse:
     return get_admin_booking(db, booking_id)
 
 
 @router.patch(
     "/{booking_id}/status",
-    response_model=BookingResponse,
+    response_model=AdminBookingResponse,
     summary="Change a booking status",
     responses=error_responses(401, 403, 404, 409, 422, 500),
 )
@@ -62,5 +62,5 @@ def update_status(
     booking_id: int,
     payload: BookingStatusRequest,
     db: Session = Depends(get_db),
-) -> BookingResponse:
+) -> AdminBookingResponse:
     return transition_booking_status(db, booking_id, payload.status)

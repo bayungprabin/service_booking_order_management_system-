@@ -1,4 +1,5 @@
 import type {
+  AdminBooking,
   ApiProblem,
   Booking,
   BookingFilters,
@@ -144,7 +145,7 @@ export const api = {
     request<Page<Booking>>(`/bookings${queryString(filters)}`),
 
   adminBookings: (filters: BookingFilters = {}) =>
-    request<Page<Booking>>(`/admin/bookings${queryString(filters)}`),
+    request<Page<AdminBooking>>(`/admin/bookings${queryString(filters)}`),
 
   createBooking: (payload: BookingPayload) =>
     request<Booking>("/bookings", {
@@ -156,7 +157,7 @@ export const api = {
     request<Booking>(`/bookings/${bookingId}/cancel`, { method: "POST" }),
 
   updateBookingStatus: (bookingId: number, status: BookingStatus) =>
-    request<Booking>(`/admin/bookings/${bookingId}/status`, {
+    request<AdminBooking>(`/admin/bookings/${bookingId}/status`, {
       method: "PATCH",
       body: jsonBody({ status }),
     }),

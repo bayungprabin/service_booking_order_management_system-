@@ -158,7 +158,7 @@ def list_admin_bookings(
     )
     statement = (
         select(Booking)
-        .options(joinedload(Booking.service))
+        .options(joinedload(Booking.service), joinedload(Booking.user))
         .where(*conditions)
         .order_by(sort_expression, Booking.id.asc())
         .offset((filters.page - 1) * filters.size)
@@ -168,7 +168,11 @@ def list_admin_bookings(
 
 
 def get_admin_booking(db: Session, booking_id: int) -> Booking:
-    booking = db.get(Booking, booking_id)
+    booking = db.scalar(
+        select(Booking)
+        .options(joinedload(Booking.service), joinedload(Booking.user))
+        .where(Booking.id == booking_id)
+    )
     if booking is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -53,6 +53,17 @@ class BookingPageResponse(BaseModel):
     size: int
 
 
+class AdminBookingResponse(BookingResponse):
+    customer_full_name: str = Field(validation_alias=AliasPath("user", "full_name"))
+
+
+class AdminBookingPageResponse(BaseModel):
+    items: list[AdminBookingResponse]
+    total: int
+    page: int
+    size: int
+
+
 class CustomerBookingFilters(BaseModel):
     status: BookingStatus | None = None
     sort_by: Literal["id", "booking_date", "start_time", "created_at"] = (

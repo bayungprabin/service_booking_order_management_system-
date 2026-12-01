@@ -18,7 +18,7 @@ import {
   formatTime,
   validNextStatuses,
 } from "@/lib/format";
-import type { Booking, BookingFilters, BookingStatus } from "@/lib/types";
+import type { AdminBooking, BookingFilters, BookingStatus } from "@/lib/types";
 import { useApiResource } from "@/lib/use-api-resource";
 
 const PAGE_SIZE = 10;
@@ -73,7 +73,7 @@ function AdminBookingsContent() {
     setFilters({ sort_by: "booking_date", sort_order: "desc", page: 1 });
   };
 
-  const updateStatus = async (booking: Booking, rawStatus: string) => {
+  const updateStatus = async (booking: AdminBooking, rawStatus: string) => {
     if (!rawStatus) return;
     const nextStatus = bookingStatuses.find((status) => status === rawStatus);
     if (!nextStatus) {
@@ -179,7 +179,7 @@ function AdminBookingsContent() {
                   return (
                     <tr key={booking.id}>
                       <td>#{booking.id}</td>
-                      <td>User #{booking.user_id}</td>
+                      <td>{booking.customer_full_name}</td>
                       <td>{booking.service_name} (#{booking.service_id})</td>
                       <td>{formatDate(booking.booking_date)}<br />{formatTime(booking.start_time)}</td>
                       <td><StatusBadge status={booking.status} /></td>
