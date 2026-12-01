@@ -2017,6 +2017,10 @@
             "type": "integer",
             "title": "Service Id"
           },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
           "booking_date": {
             "type": "string",
             "format": "date",
@@ -2057,6 +2061,7 @@
           "id",
           "user_id",
           "service_id",
+          "service_name",
           "booking_date",
           "start_time",
           "status",

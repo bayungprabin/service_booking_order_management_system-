@@ -142,15 +142,26 @@ def test_customer_booking_access_and_ownership(
     created = client.post("/bookings", headers=headers(customer), json=payload)
     assert created.status_code == 201
     assert created.json()["status"] == "PENDING"
+    assert created.json()["service_name"] == "Booking Service"
     assert created.json()["notes"] == "Please call on arrival"
     assert "hashed_password" not in created.json()
 
-    own_list = client.get("/bookings", headers=headers(customer))
+    own_list = client.get(
+        "/bookings",
+        headers=headers(customer),
+        params={
+            "page": 1,
+            "size": 100,
+            "sort_by": "booking_date",
+            "sort_order": "asc",
+        },
+    )
     assert own_list.status_code == 200
     assert own_list.json()["total"] == 1
     assert own_list.json()["items"][0]["id"] == created.json()["id"]
+    assert own_list.json()["items"][0]["service_name"] == "Booking Service"
     assert own_list.json()["page"] == 1
-    assert own_list.json()["size"] == 20
+    assert own_list.json()["size"] == 100
 
     own_detail = client.get(
         f"/bookings/{created.json()['id']}", headers=headers(customer)
@@ -496,6 +507,7 @@ def test_admin_booking_filters_sort_and_pagination(
     assert filtered.json()["page"] == 1
     assert filtered.json()["size"] == 1
     assert filtered.json()["items"][0]["start_time"] == "09:00:00"
+    assert filtered.json()["items"][0]["service_name"] == "Booking Service"
 
     descending = client.get(
         "/admin/bookings",

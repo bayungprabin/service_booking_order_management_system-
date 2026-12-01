@@ -226,7 +226,7 @@ export default function ServicesPage() {
               <span className="big-number">{upcomingBooking.booking_date.slice(8, 10)}</span>
               <span>
                 <strong>Your next booking</strong><br />
-                Service {upcomingBooking.service_id} · {formatDate(upcomingBooking.booking_date)} at {formatTime(upcomingBooking.start_time)}
+                {upcomingBooking.service_name} (#{upcomingBooking.service_id}) · {formatDate(upcomingBooking.booking_date)} at {formatTime(upcomingBooking.start_time)}
               </span>
             </Link>
           ) : null}
