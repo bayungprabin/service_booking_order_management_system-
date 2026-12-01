@@ -11,9 +11,7 @@ import type {
   User,
 } from "@/lib/types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
-  "http://localhost:8000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(
@@ -39,6 +37,10 @@ async function request<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
+  if (!API_BASE_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+  }
+
   const token =
     typeof window === "undefined"
       ? null

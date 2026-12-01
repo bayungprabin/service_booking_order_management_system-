@@ -1,6 +1,7 @@
 import logging
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -10,10 +11,11 @@ from sqlalchemy.exc import IntegrityError
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-signing-key-with-32-bytes")
 os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite://")
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.core.errors import BookingTransitionError
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import RequestLoggingMiddleware
+from app.db.session import get_db
 from app.main import app, create_app
 
 
@@ -168,6 +170,103 @@ def test_cors_is_disabled_when_no_origins_are_configured() -> None:
 
     assert response.status_code == 400
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_database_url_uses_psycopg_and_preserves_ssl_query() -> None:
+    settings = Settings(
+        _env_file=None,
+        app_name="Test API",
+        environment="test",
+        log_level="INFO",
+        database_url="postgres://booking:secret@db.example.com/booking?sslmode=require",
+        cors_origins="",
+        jwt_secret_key="a" * 32,
+        access_token_expire_minutes=30,
+        max_bookings_per_service_per_time_slot=3,
+        cancellation_min_hours_before_start=2,
+    )
+
+    assert settings.database_url == (
+        "postgresql+psycopg://booking:secret@db.example.com/booking?sslmode=require"
+    )
+
+
+def test_settings_fail_clearly_when_database_url_is_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    for key, value in {
+        "APP_NAME": "Test API",
+        "ENVIRONMENT": "test",
+        "LOG_LEVEL": "INFO",
+        "CORS_ORIGINS": "",
+        "JWT_SECRET_KEY": "a" * 32,
+        "ACCESS_TOKEN_EXPIRE_MINUTES": "30",
+        "MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT": "3",
+        "CANCELLATION_MIN_HOURS_BEFORE_START": "2",
+    }.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(RuntimeError, match="DATABASE_URL.*SECRET_KEY"):
+            get_settings()
+    finally:
+        get_settings.cache_clear()
+
+
+def test_secret_key_uses_canonical_environment_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SECRET_KEY", "b" * 32)
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+
+    settings = Settings(_env_file=None)
+
+    assert settings.jwt_secret_key.get_secret_value() == "b" * 32
+
+
+def test_health_returns_500_when_database_dependency_fails(
+    client: TestClient,
+) -> None:
+    def database_unavailable() -> None:
+        raise RuntimeError("database unavailable")
+
+    original_dependency = app.dependency_overrides[get_db]
+    app.dependency_overrides[get_db] = database_unavailable
+    try:
+        with TestClient(app, raise_server_exceptions=False) as health_client:
+            response = health_client.get("/health")
+    finally:
+        app.dependency_overrides[get_db] = original_dependency
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": "An unexpected error occurred.",
+        "code": "internal_error",
+    }
+
+
+def test_production_settings_keep_swagger_enabled_and_debug_disabled() -> None:
+    settings = Settings(
+        _env_file=None,
+        app_name="Test API",
+        environment="production",
+        log_level="INFO",
+        database_url="sqlite+pysqlite://",
+        cors_origins="",
+        jwt_secret_key="a" * 32,
+        access_token_expire_minutes=30,
+        max_bookings_per_service_per_time_slot=3,
+        cancellation_min_hours_before_start=2,
+    )
+    production_app = create_app(settings)
+
+    assert production_app.debug is False
+    with TestClient(production_app) as production_client:
+        assert production_client.get("/docs").status_code == 200
 
 
 def test_openapi_documents_oauth2_and_typed_operations() -> None:

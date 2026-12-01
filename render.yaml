@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: service-booking-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    initialDeployHook: python -m app.seed_demo
+    envVars:
+      - key: APP_NAME
+        value: Service Booking API
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: ""
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT
+        value: "3"
+      - key: CANCELLATION_MIN_HOURS_BEFORE_START
+        value: "2"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: DEMO_ADMIN_EMAIL
+        sync: false
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_CUSTOMER_EMAIL
+        sync: false
+      - key: DEMO_CUSTOMER_PASSWORD
+        sync: false

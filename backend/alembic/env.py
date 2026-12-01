@@ -5,7 +5,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app.core.config import Settings
+from app.core.config import get_settings
 from app.db.base import Base
 import app.models
 
@@ -14,9 +14,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-database_url = Settings().database_url
-if not database_url:
-    raise RuntimeError("Set DATABASE_URL before running Alembic.")
+database_url = get_settings().database_url
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 target_metadata = Base.metadata

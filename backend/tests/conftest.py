@@ -9,6 +9,17 @@ from sqlalchemy.pool import StaticPool
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite://"
 os.environ["JWT_SECRET_KEY"] = "test-only-signing-key-with-32-bytes"
+os.environ.update(
+    {
+        "APP_NAME": "Service Booking API",
+        "ENVIRONMENT": "test",
+        "LOG_LEVEL": "INFO",
+        "CORS_ORIGINS": "",
+        "ACCESS_TOKEN_EXPIRE_MINUTES": "30",
+        "MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT": "3",
+        "CANCELLATION_MIN_HOURS_BEFORE_START": "2",
+    }
+)
 
 from app.core.security import create_access_token, hash_password
 from app.db.base import Base
