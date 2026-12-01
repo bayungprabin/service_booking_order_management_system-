@@ -87,7 +87,7 @@ function CustomerBookingsContent() {
             }}
             value={status}
           >
-            <option value="">All statuses</option>
+            <option value="">All</option>
             {bookingStatuses.map((bookingStatus) => (
               <option key={bookingStatus} value={bookingStatus}>
                 {bookingStatus.replaceAll("_", " ")}

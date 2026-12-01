@@ -117,7 +117,7 @@ function AdminBookingsContent() {
             onChange={(event) => setStatusInput(event.target.value as BookingStatus | "")}
             value={statusInput}
           >
-            <option value="">All statuses</option>
+            <option value="">All </option>
             {bookingStatuses.map((status) => (
               <option key={status} value={status}>{status.replaceAll("_", " ")}</option>
             ))}
