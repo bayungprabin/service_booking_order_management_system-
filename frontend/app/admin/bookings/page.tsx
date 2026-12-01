@@ -180,7 +180,7 @@ function AdminBookingsContent() {
                     <tr key={booking.id}>
                       <td>#{booking.id}</td>
                       <td>User #{booking.user_id}</td>
-                      <td>Service #{booking.service_id}</td>
+                      <td>{booking.service_name} (#{booking.service_id})</td>
                       <td>{formatDate(booking.booking_date)}<br />{formatTime(booking.start_time)}</td>
                       <td><StatusBadge status={booking.status} /></td>
                       <td>

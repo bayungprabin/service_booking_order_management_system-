@@ -99,7 +99,7 @@ function AdminDashboardContent() {
                     <div className="dashboard-list-row" key={booking.id}>
                       <div>
                         <strong>Booking #{booking.id}</strong>
-                        <span>Service {booking.service_id} · User {booking.user_id} · {formatDate(booking.booking_date)} at {formatTime(booking.start_time)}</span>
+                        <span>{booking.service_name} (#{booking.service_id}) · User {booking.user_id} · {formatDate(booking.booking_date)} at {formatTime(booking.start_time)}</span>
                       </div>
                       <StatusBadge status={booking.status} />
                     </div>

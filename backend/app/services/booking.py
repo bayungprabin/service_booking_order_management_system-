@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
 from app.core.errors import BookingTransitionError
@@ -108,6 +108,7 @@ def list_customer_bookings(
     )
     statement = (
         select(Booking)
+        .options(joinedload(Booking.service))
         .where(*conditions)
         .order_by(sort_expression, Booking.start_time.asc(), Booking.id.asc())
         .offset((filters.page - 1) * filters.size)
@@ -157,6 +158,7 @@ def list_admin_bookings(
     )
     statement = (
         select(Booking)
+        .options(joinedload(Booking.service))
         .where(*conditions)
         .order_by(sort_expression, Booking.id.asc())
         .offset((filters.page - 1) * filters.size)

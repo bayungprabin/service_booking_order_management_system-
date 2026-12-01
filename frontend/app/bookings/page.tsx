@@ -120,7 +120,7 @@ function CustomerBookingsContent() {
                 </div>
                 <div className="booking-main">
                   <strong>Booking #{booking.id}</strong>
-                  <span>Service {booking.service_id}</span>
+                  <span>Service {booking.service_name} · #{booking.service_id}</span>
                 </div>
                 <div className="booking-service">
                   <strong>Notes</strong>

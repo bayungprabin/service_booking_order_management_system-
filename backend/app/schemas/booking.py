@@ -1,7 +1,14 @@
 from datetime import date, datetime, time
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AliasPath,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.models.enums import BookingStatus
 
@@ -30,6 +37,7 @@ class BookingResponse(BaseModel):
     id: int
     user_id: int
     service_id: int
+    service_name: str = Field(validation_alias=AliasPath("service", "name"))
     booking_date: date
     start_time: time
     status: BookingStatus

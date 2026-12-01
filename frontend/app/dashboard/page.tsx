@@ -76,7 +76,7 @@ function CustomerDashboardContent() {
                 {upcoming.slice(0, 5).map((booking) => (
                   <div className="dashboard-list-row" key={booking.id}>
                     <div>
-                      <strong>Service {booking.service_id}</strong>
+                      <strong>{booking.service_name} (#{booking.service_id})</strong>
                       <span>{formatDate(booking.booking_date)} · {formatTime(booking.start_time)}</span>
                     </div>
                     <StatusBadge status={booking.status} />

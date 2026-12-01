@@ -28,6 +28,7 @@ export interface Booking {
   id: number;
   user_id: number;
   service_id: number;
+  service_name: string;
   booking_date: string;
   start_time: string;
   status: BookingStatus;
