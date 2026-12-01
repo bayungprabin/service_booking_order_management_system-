@@ -74,10 +74,10 @@ Stop the services with `docker compose down`. Add `-v` only when you want to del
 
 ## Live demo
 
-- Frontend: `https://<vercel-project>.vercel.app`
-- Backend: `https://<render-service>.onrender.com`
-- Swagger: `https://<render-service>.onrender.com/docs`
-- Demo administrator: `<DEMO_ADMIN_EMAIL>` / `<DEMO_ADMIN_PASSWORD>`
-- Demo customer: `<DEMO_CUSTOMER_EMAIL>` / `<DEMO_CUSTOMER_PASSWORD>`
+- Frontend: `https://service-booking-order-management-sy.vercel.app`
+- Backend: `https://service-booking-order-management-system.onrender.com`
+- Swagger: `https://service-booking-order-management-system.onrender.com/docs`
+- Demo administrator: `bayungprabin@gmail.com` / `test@123456789`
+- Demo customer: `bayungprabin+1@gmail.com` / `test123456789`
 
 See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for deployment steps and environment variables.
