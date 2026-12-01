@@ -3,6 +3,7 @@ import logging
 from fastapi import FastAPI
 
 from app.api.v1.routes.auth import router as auth_router
+from app.api.v1.routes.services import router as services_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
@@ -15,6 +16,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(title=settings.app_name)
 register_exception_handlers(app)
 app.include_router(auth_router)
+app.include_router(services_router)
 logger.info("Application configured for %s", settings.environment)
 
 

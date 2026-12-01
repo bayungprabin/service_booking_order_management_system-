@@ -27,6 +27,10 @@ docker compose exec backend python -m app.seed_admin
 
 Authentication endpoints are available at `POST /auth/register`, `POST /auth/login`, and `GET /auth/me`. New registrations always receive the `CUSTOMER` role. Login returns a bearer access token; the signing key and expiry are configured with `JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES`.
 
+Public service browsing is available at `GET /services` and `GET /services/{service_id}`. The list endpoint only returns active services and supports `search`, `min_price`, `max_price`, `sort_by` (`id`, `name`, `price`, `duration_minutes`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`. It returns `{items, total, page, size}`. Public detail requests return `404` for missing or inactive services.
+
+Administrators can manage services with `POST /services`, `PATCH /services/{service_id}`, `PATCH /services/{service_id}/price`, `PATCH /services/{service_id}/availability`, and `DELETE /services/{service_id}`. DELETE soft-deletes a service by setting `is_active=false`. These mutation endpoints require an `ADMIN` bearer token.
+
 Run the backend tests locally with:
 
 ```sh
