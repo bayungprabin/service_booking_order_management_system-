@@ -1,0 +1,50 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.deps import require_role
+from app.models.enums import BookingStatus, UserRole
+from app.schemas.booking import (
+    AdminBookingFilters,
+    BookingPageResponse,
+    BookingResponse,
+    BookingStatusRequest,
+)
+from app.services.booking import (
+    get_admin_booking,
+    list_admin_bookings,
+    transition_booking_status,
+)
+
+router = APIRouter(
+    prefix="/admin/bookings",
+    tags=["admin bookings"],
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
+
+
+@router.get("", response_model=BookingPageResponse)
+def list_all(
+    filters: Annotated[AdminBookingFilters, Query()],
+    db: Session = Depends(get_db),
+) -> BookingPageResponse:
+    items, total = list_admin_bookings(db, filters)
+    return BookingPageResponse(
+        items=items, total=total, page=filters.page, size=filters.size
+    )
+
+
+@router.get("/{booking_id}", response_model=BookingResponse)
+def read(booking_id: int, db: Session = Depends(get_db)) -> BookingResponse:
+    return get_admin_booking(db, booking_id)
+
+
+@router.patch("/{booking_id}/status", response_model=BookingResponse)
+def update_status(
+    booking_id: int,
+    payload: BookingStatusRequest,
+    db: Session = Depends(get_db),
+) -> BookingResponse:
+    return transition_booking_status(db, booking_id, payload.status)

@@ -31,6 +31,14 @@ Public service browsing is available at `GET /services` and `GET /services/{serv
 
 Administrators can manage services with `POST /services`, `PATCH /services/{service_id}`, `PATCH /services/{service_id}/price`, `PATCH /services/{service_id}/availability`, and `DELETE /services/{service_id}`. DELETE soft-deletes a service by setting `is_active=false`. These mutation endpoints require an `ADMIN` bearer token.
 
+Customers can create bookings with `POST /bookings`, list their own bookings with `GET /bookings`, read their own booking with `GET /bookings/{booking_id}`, and cancel eligible bookings with `POST /bookings/{booking_id}/cancel`. Creation requires an active service and a future date/time. Customer lists accept an optional `status`, `sort_by` (`id`, `booking_date`, `start_time`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`, and return the standard paginated response.
+
+Administrators can list and filter all bookings with `GET /admin/bookings`, read a booking with `GET /admin/bookings/{booking_id}`, and change its status with `PATCH /admin/bookings/{booking_id}/status`. Admin listing supports `status`, inclusive `date_from` and `date_to` bounds, `sort_by` (`id`, `booking_date`, `start_time`, `status`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`.
+
+`GET /users` is admin-only and paginated. It supports optional `role` and `search` filters, `sort_by` (`id`, `email`, `full_name`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`; responses never include password hashes.
+
+Bookings start as `PENDING` and follow this state machine: `PENDING` can become `CONFIRMED` or `CANCELLED`; `CONFIRMED` can become `IN_PROGRESS` or `CANCELLED`; `IN_PROGRESS` can become `COMPLETED`; `COMPLETED` and `CANCELLED` are terminal. An invalid status change returns `409 Conflict`. Active bookings (`PENDING`, `CONFIRMED`, or `IN_PROGRESS`) share a capacity limit for each exact service/date/start-time slot. `MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT` sets that limit and defaults to `3`. `CANCELLATION_MIN_HOURS_BEFORE_START` defaults to `2`; customer cancellation is allowed only when the booking starts strictly more than that many hours away. Both settings are passed to the backend by Docker Compose and can be overridden in `.env`.
+
 Run the backend tests locally with:
 
 ```sh

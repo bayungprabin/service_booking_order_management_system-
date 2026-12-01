@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.core.security import validate_password
@@ -41,6 +43,22 @@ class UserResponse(BaseModel):
     full_name: str
     role: UserRole
     is_active: bool
+
+
+class UserPageResponse(BaseModel):
+    items: list[UserResponse]
+    total: int
+    page: int
+    size: int
+
+
+class UserFilters(BaseModel):
+    role: UserRole | None = None
+    search: str | None = Field(default=None, max_length=255)
+    sort_by: Literal["id", "email", "full_name", "created_at"] = "id"
+    sort_order: Literal["asc", "desc"] = "asc"
+    page: int = Field(default=1, ge=1)
+    size: int = Field(default=20, ge=1, le=100)
 
 
 class TokenResponse(BaseModel):

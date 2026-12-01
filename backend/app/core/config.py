@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     database_url: str | None = None
     jwt_secret_key: SecretStr = Field(min_length=32)
     access_token_expire_minutes: int = Field(default=30, gt=0)
+    max_bookings_per_service_per_time_slot: int = Field(default=3, gt=0)
+    cancellation_min_hours_before_start: int = Field(default=2, ge=0)
 
 
 @lru_cache
