@@ -37,6 +37,10 @@ export interface Booking {
   updated_at: string;
 }
 
+export interface AdminBooking extends Booking {
+  customer_full_name: string;
+}
+
 export interface Page<T> {
   items: T[];
   total: number;

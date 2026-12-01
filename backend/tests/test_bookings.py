@@ -168,6 +168,8 @@ def test_customer_booking_access_and_ownership(
     )
     assert own_detail.status_code == 200
     assert own_detail.json()["user_id"] == customer[0]
+    assert "customer_full_name" not in own_detail.json()
+    assert "customer_full_name" not in own_list.json()["items"][0]
     assert client.get("/bookings", headers=headers(other_customer)).json()["total"] == 0
     hidden = client.get(
         f"/bookings/{created.json()['id']}", headers=headers(other_customer)
@@ -445,6 +447,8 @@ def test_admin_status_transition_matrix(
     assert response.status_code == expected_status
     if expected_status == 200:
         assert response.json()["status"] == target.value
+        assert response.json()["customer_full_name"] == "Booking Customer"
+        assert response.json()["service_name"] == "Booking Service"
     else:
         assert response.json()["code"] == "conflict"
         detail = client.get(
@@ -452,6 +456,7 @@ def test_admin_status_transition_matrix(
             headers=headers(identities["Booking Admin"]),
         )
         assert detail.json()["status"] == source.value
+        assert detail.json()["customer_full_name"] == "Booking Customer"
 
 
 def test_admin_booking_filters_sort_and_pagination(
@@ -508,6 +513,7 @@ def test_admin_booking_filters_sort_and_pagination(
     assert filtered.json()["size"] == 1
     assert filtered.json()["items"][0]["start_time"] == "09:00:00"
     assert filtered.json()["items"][0]["service_name"] == "Booking Service"
+    assert filtered.json()["items"][0]["customer_full_name"] == "Booking Customer"
 
     descending = client.get(
         "/admin/bookings",
