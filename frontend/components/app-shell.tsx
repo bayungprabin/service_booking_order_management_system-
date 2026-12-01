@@ -141,3 +141,30 @@ export function RoleGate({
 
   return <>{children}</>;
 }
+
+export function GuestGate({ children }: { children: ReactNode }) {
+  const { user, status } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === "authenticated" && user) {
+      router.replace(user.role === "ADMIN" ? "/admin" : "/dashboard");
+    }
+  }, [router, status, user]);
+
+  if (status === "loading" || status === "authenticated") {
+    return (
+      <AppShell>
+        <LoadingState
+          label={
+            status === "loading"
+              ? "Checking your session"
+              : "Redirecting to your account"
+          }
+        />
+      </AppShell>
+    );
+  }
+
+  return <>{children}</>;
+}
