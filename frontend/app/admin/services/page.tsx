@@ -80,10 +80,10 @@ function ServiceEditor({
 
   return (
     <section className="surface service-form-panel">
-      <div className="section-heading">
+      {/* <div className="section-heading">
         <h2>{service ? `Edit ${service.name}` : "Create a service"}</h2>
         {service ? <button className="text-link" onClick={onCancel} type="button">Close editor</button> : null}
-      </div>
+      </div> */}
       {requestError ? <InlineError>{requestError}</InlineError> : null}
       <form className="form-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="form-grid">

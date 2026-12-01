@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { AppShell, GuestGate } from "@/components/app-shell";
 import { InlineError } from "@/components/ui";
@@ -29,7 +29,6 @@ function getDestination(role: "CUSTOMER" | "ADMIN"): string {
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
-  const [requestError, setRequestError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -37,12 +36,11 @@ export default function LoginPage() {
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
   const onSubmit = async (values: LoginValues) => {
-    setRequestError(null);
     try {
       const user = await login(values.email, values.password);
       router.replace(getDestination(user.role));
     } catch (cause) {
-      setRequestError(
+      toast.error(
         cause instanceof ApiError
           ? cause.message
           : "We couldn’t sign you in. Check your connection and try again.",
@@ -57,7 +55,6 @@ export default function LoginPage() {
           <section className="surface auth-panel">
             <h1>Welcome back.</h1>
             <p>Sign in to manage bookings or find your next service.</p>
-            {requestError ? <InlineError>{requestError}</InlineError> : null}
             <form className="form-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="field-group">
                 <label className="field-label" htmlFor="email">Email address</label>

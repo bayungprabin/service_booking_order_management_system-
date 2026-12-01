@@ -4,6 +4,7 @@ import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { AppShell, GuestGate } from "@/components/app-shell";
 import { InlineError } from "@/components/ui";
@@ -23,7 +24,6 @@ type RegisterValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const { register: createAccount } = useAuth();
-  const [requestError, setRequestError] = useState<string | null>(null);
   const [created, setCreated] = useState(false);
   const {
     register,
@@ -32,13 +32,12 @@ export default function RegisterPage() {
   } = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
 
   const onSubmit = async (values: RegisterValues) => {
-    setRequestError(null);
     setCreated(false);
     try {
       await createAccount(values);
       setCreated(true);
     } catch (cause) {
-      setRequestError(
+      toast.error(
         cause instanceof ApiError
           ? cause.message
           : "We couldn’t create your account. Check your connection and try again.",
@@ -58,7 +57,6 @@ export default function RegisterPage() {
                 Account created. <Link className="text-link" href="/login">Sign in to continue</Link>
               </div>
             ) : null}
-            {requestError ? <InlineError>{requestError}</InlineError> : null}
             {!created ? (
               <form className="form-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div className="field-group">

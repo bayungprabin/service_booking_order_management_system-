@@ -204,7 +204,7 @@ a { color: inherit; text-underline-offset: 3px; }
   letter-spacing: -.04em;
 }
 .muted { color: var(--muted); }
-.small-copy { color: var(--muted); font-size: 13px; }
+.small-copy { color: var(--muted); font-size: 13px; padding-bottom: 10px; }
 .text-link { display: inline-flex; align-items: center; gap: 6px; color: var(--cobalt); font-weight: 650; }
 .text-link:hover { color: var(--cobalt-deep); }
 .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
