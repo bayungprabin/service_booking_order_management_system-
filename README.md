@@ -48,6 +48,14 @@ python3 -m pip install -r backend/requirements-dev.txt
 PYTHONPATH=backend python3 -m pytest backend/tests --cov=app --cov-report=term-missing
 ```
 
+Export the OpenAPI schema from the repository root with:
+
+```sh
+python3 backend/scripts/export_openapi.py
+```
+
+The script writes the schema to `docs/openapi.json`. It reads `JWT_SECRET_KEY` from the existing `.env` file.
+
 The backend reads `DATABASE_URL` from its environment. Set the same local database credentials in `DATABASE_URL` and the `POSTGRES_*` variables when you change the defaults.
 
 Stop the services with `docker compose down`. Add `-v` only when you want to delete the local PostgreSQL data.
