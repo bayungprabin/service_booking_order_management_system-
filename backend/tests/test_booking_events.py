@@ -6,7 +6,10 @@ from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 from starlette.websockets import WebSocketDisconnect
 
+from app.api.v1.routes import admin_booking_events as admin_booking_events_route
 from app.core.security import create_access_token, hash_password
+from app.db.session import get_db
+from app.main import app
 from app.models.booking import Booking
 from app.models.enums import BookingStatus, UserRole
 from app.models.service import Service
@@ -96,6 +99,45 @@ def test_admin_booking_websocket_accepts_active_admin(
     with client.websocket_connect(WEBSOCKET_PATH) as websocket:
         websocket.send_json({"token": admin_token})
         assert websocket.receive_json() == {"type": "connection.ready"}
+
+
+def test_admin_booking_websocket_releases_authentication_session(
+    client: TestClient,
+    admin_token: str,
+) -> None:
+    db_dependency = app.dependency_overrides[get_db]
+    sessions: list[Session] = []
+
+    def capture_db_session():
+        for db in db_dependency():
+            sessions.append(db)
+            yield db
+
+    app.dependency_overrides[get_db] = capture_db_session
+    try:
+        with client.websocket_connect(WEBSOCKET_PATH) as websocket:
+            websocket.send_json({"token": admin_token})
+            assert websocket.receive_json() == {"type": "connection.ready"}
+            assert len(sessions) == 1
+            assert not sessions[0].in_transaction()
+    finally:
+        app.dependency_overrides[get_db] = db_dependency
+
+
+def test_admin_booking_websocket_closes_idle_authentication(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        admin_booking_events_route,
+        "WEBSOCKET_AUTH_TIMEOUT_SECONDS",
+        0.01,
+    )
+    with client.websocket_connect(WEBSOCKET_PATH) as websocket:
+        with pytest.raises(WebSocketDisconnect) as disconnect:
+            websocket.receive_json()
+
+    assert disconnect.value.code == 4401
 
 
 def test_admin_booking_websocket_rejects_inactive_admin(

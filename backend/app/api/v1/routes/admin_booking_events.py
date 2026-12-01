@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, WebSocket
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
@@ -11,6 +13,14 @@ from app.realtime.booking_events import booking_event_connections
 from app.schemas.booking_events import BookingEventsHandshake, BookingEventsReady
 
 router = APIRouter()
+WEBSOCKET_AUTH_TIMEOUT_SECONDS = 10
+
+
+def _authenticate_and_release_session(token: str, db: Session) -> UserRole:
+    try:
+        return get_current_user_from_token(token, db).role
+    finally:
+        db.rollback()
 
 
 @router.websocket("/ws/admin/bookings")
@@ -20,8 +30,14 @@ async def admin_booking_events(
 ) -> None:
     await websocket.accept()
     try:
-        handshake_data = await websocket.receive_json()
+        handshake_data = await asyncio.wait_for(
+            websocket.receive_json(),
+            timeout=WEBSOCKET_AUTH_TIMEOUT_SECONDS,
+        )
     except WebSocketDisconnect:
+        return
+    except asyncio.TimeoutError:
+        await websocket.close(code=4401, reason="Authentication required")
         return
     except (TypeError, ValueError):
         await websocket.close(code=4401, reason="Authentication required")
@@ -34,14 +50,14 @@ async def admin_booking_events(
         return
 
     try:
-        current_user = await run_in_threadpool(
-            get_current_user_from_token, handshake.token, db
+        role = await run_in_threadpool(
+            _authenticate_and_release_session, handshake.token, db
         )
     except HTTPException:
         await websocket.close(code=4401, reason="Authentication required")
         return
 
-    if current_user.role is not UserRole.ADMIN:
+    if role is not UserRole.ADMIN:
         await websocket.close(code=4403, reason="Administrator role required")
         return
 
