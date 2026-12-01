@@ -1,0 +1,51 @@
+{
+  "title": "Choose the app’s visual direction",
+  "question": "Which screen composition should guide the customer and admin pages? The same workflows and familiar controls remain in every option.",
+  "options": [
+    {
+      "id": "appointment-docket",
+      "kind": "assigned",
+      "label": "Appointment Docket",
+      "kicker": "THE ROLL",
+      "lineage": "Printed appointment slips and service tickets",
+      "thesis": "A calm booking workspace that makes the next appointment impossible to miss.",
+      "palette": ["#263b3b", "#f4efe4", "#c7d565", "#c86645"],
+      "materials": ["warm paper", "ink", "appointment typography"],
+      "viewport": "A familiar side navigation frames a compact greeting, the customer’s next booking, and a clear service search. Appointment dates and times use a crisp docket-like column rhythm.",
+      "risk": "Too much ticket styling could make the screen feel like a paper form.",
+      "html": "/Users/bayungprabin/personal_project/service_booking_order_management_system/.impeccable/mocks/decision/appointment-docket.html"
+    },
+    {
+      "id": "swiss-service-index",
+      "kind": "dealt",
+      "label": "Swiss Service Index",
+      "lineage": "Wim Crouwel’s grid-built type specimens",
+      "thesis": "A strict typographic grid makes service discovery and booking status quick to scan.",
+      "palette": ["#f3f3ed", "#2445c7", "#d9ed63", "#202320"],
+      "materials": ["visible layout grid", "oversized numerals", "precise type"],
+      "viewport": "A compact top bar leaves room for a service search, visible price filters, and a two-column catalogue. Oversized grid-aligned type marks the customer’s upcoming booking without replacing its details.",
+      "risk": "A visible grid can feel rigid if it overwhelms service names and descriptions.",
+      "html": "/Users/bayungprabin/personal_project/service_booking_order_management_system/.impeccable/mocks/decision/swiss-service-index.html"
+    },
+    {
+      "id": "service-annual",
+      "kind": "dealt",
+      "label": "Service Annual",
+      "lineage": "The plate section of a printed design annual",
+      "thesis": "Warm editorial spacing gives service details room while keeping booking actions close.",
+      "palette": ["#f4f2ee", "#222322", "#7772a5", "#d2cec5"],
+      "materials": ["uncoated stock", "hairline rules", "registration marks"],
+      "viewport": "A restrained side navigation opens to a two-column dashboard: booking activity on one side and service discovery on the other. Fine registration marks identify section corners; familiar buttons and fields stay plain.",
+      "risk": "Too much whitespace can bury filters and make admin lists slow to use.",
+      "html": "/Users/bayungprabin/personal_project/service_booking_order_management_system/.impeccable/mocks/decision/service-annual.html"
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": false
+  },
+  "steer": true
+}

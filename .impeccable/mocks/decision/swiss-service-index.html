@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Swiss Service Index — Service booking</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f3f3ed; color: #202320; font: 15px/1.45 Arial, sans-serif; }
+      header { display: flex; justify-content: space-between; align-items: center; min-height: 76px; padding: 0 6vw; background: #2445c7; color: white; }
+      .brand { font-weight: 700; letter-spacing: .05em; }
+      nav { display: flex; gap: 32px; }
+      nav a { color: white; text-decoration: none; }
+      main { max-width: 1320px; margin: auto; padding: 52px 6vw 64px; }
+      .intro { display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: end; padding-bottom: 34px; border-bottom: 2px solid #202320; }
+      h1 { max-width: 700px; margin: 0; font-size: clamp(42px, 6vw, 78px); line-height: .96; letter-spacing: -.055em; }
+      .intro p { margin: 0; color: #50554f; }
+      .catalog { display: grid; grid-template-columns: minmax(220px, .72fr) 2fr; gap: 52px; padding-top: 34px; }
+      .filters { padding: 18px; background: #e8e9df; }
+      .filters h2 { margin: 0 0 20px; font-size: 18px; }
+      .filter { padding: 13px 0; border-top: 1px solid #b7bab1; }
+      .filter label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; }
+      .field { padding: 10px; background: #f3f3ed; border: 1px solid #aeb1a8; color: #50554f; }
+      .results-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+      .results-head h2 { margin: 0; font-size: 20px; }
+      .sort { color: #50554f; font-size: 13px; }
+      .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .service { min-height: 210px; padding: 20px; background: white; border: 1px solid #d0d2cb; display: flex; flex-direction: column; }
+      .number { display: flex; justify-content: space-between; color: #2445c7; font-size: 12px; font-weight: 700; }
+      .service h3 { margin: auto 0 4px; font-size: 22px; letter-spacing: -.025em; }
+      .service p { margin: 0; color: #50554f; }
+      .service footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid #d0d2cb; font-size: 13px; }
+      .arrow { color: #2445c7; font-weight: 700; }
+      .booking { display: flex; align-items: center; gap: 16px; margin-top: 25px; padding: 15px 18px; background: #d9ed63; }
+      .booking strong { font-size: 28px; }
+      .booking p { margin: 0; }
+      @media (max-width: 760px) {
+        header { padding: 16px 20px; align-items: flex-start; flex-direction: column; gap: 12px; }
+        nav { gap: 20px; }
+        main { padding: 32px 20px; }
+        .intro, .catalog { grid-template-columns: 1fr; gap: 24px; }
+        .grid { grid-template-columns: 1fr; }
+        .booking { align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand">SERVICE BOOKING</span>
+      <nav aria-label="Main navigation"><a href="#">Services</a><a href="#">My bookings</a><a href="#">Account</a></nav>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>Find a service.<br>Book a time.</h1>
+        <p>Browse available services, compare details, and choose an appointment that fits your schedule.</p>
+      </section>
+      <section class="catalog">
+        <aside class="filters">
+          <h2>Filter services</h2>
+          <div class="filter"><label for="search">Search</label><div class="field" id="search">Service name</div></div>
+          <div class="filter"><label>Price range</label><div class="field">Minimum — Maximum</div></div>
+          <div class="filter"><label>Sort by</label><div class="field">Price · Low to high</div></div>
+        </aside>
+        <div>
+          <div class="results-head"><h2>Available services</h2><span class="sort">Showing results</span></div>
+          <div class="grid">
+            <article class="service"><div class="number"><span>01</span><span>AVAILABLE</span></div><h3>Example service</h3><p>Service description appears here.</p><footer><span>Duration · Price</span><span class="arrow">View details →</span></footer></article>
+            <article class="service"><div class="number"><span>02</span><span>AVAILABLE</span></div><h3>Example service</h3><p>Service description appears here.</p><footer><span>Duration · Price</span><span class="arrow">View details →</span></footer></article>
+          </div>
+          <div class="booking"><strong>18</strong><p><b>Your next booking</b><br>Example service · Thursday at 2:30 PM</p></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

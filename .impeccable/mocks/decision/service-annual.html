@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Service Annual — Service booking</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f4f2ee; color: #222322; font: 15px/1.55 Arial, sans-serif; }
+      .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+      aside { padding: 30px 22px; border-right: 1px solid #d2cec5; }
+      .brand { margin: 0 0 46px; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+      nav { display: grid; gap: 6px; }
+      nav a { padding: 10px 4px; color: #62625f; text-decoration: none; }
+      nav a.active { color: #222322; font-weight: 700; }
+      .rule { height: 1px; margin: 28px 0; background: #d2cec5; }
+      .account { color: #62625f; font-size: 13px; }
+      main { max-width: 1280px; width: 100%; margin: auto; padding: 46px 56px 64px; }
+      .top { display: flex; justify-content: space-between; gap: 24px; align-items: end; padding-bottom: 24px; border-bottom: 1px solid #d2cec5; }
+      h1 { margin: 0; font-size: 37px; letter-spacing: -.035em; }
+      .top p { margin: 0; color: #62625f; }
+      .columns { display: grid; grid-template-columns: 1.1fr .9fr; gap: 54px; padding-top: 32px; }
+      h2 { margin: 0 0 18px; font-size: 18px; }
+      .booking { padding: 22px 0; border-top: 1px solid #d2cec5; }
+      .date { display: inline-block; width: 84px; color: #7772a5; font-size: 12px; font-weight: 700; vertical-align: top; }
+      .booking-copy { display: inline-block; }
+      .booking-copy strong { display: block; font-size: 17px; }
+      .muted { color: #62625f; font-size: 13px; }
+      .status { display: inline-block; margin-top: 9px; padding: 3px 8px; background: #e8e5f0; color: #4a466a; font-size: 11px; }
+      .service { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid #d2cec5; }
+      .service strong { display: block; font-size: 16px; }
+      .button { padding: 9px 13px; background: #222322; color: white; text-decoration: none; font-size: 12px; }
+      .all { display: inline-block; margin-top: 19px; color: #4a466a; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+      .marks { position: relative; }
+      .marks::before, .marks::after { position: absolute; width: 11px; height: 11px; content: ""; }
+      .marks::before { top: -4px; left: -5px; border-top: 1px solid #7772a5; border-left: 1px solid #7772a5; }
+      .marks::after { right: -5px; bottom: -4px; border-right: 1px solid #7772a5; border-bottom: 1px solid #7772a5; }
+      @media (max-width: 760px) {
+        .app { grid-template-columns: 1fr; }
+        aside { padding: 18px 20px; border-right: 0; border-bottom: 1px solid #d2cec5; }
+        .brand { margin: 0 0 12px; }
+        nav { grid-template-columns: repeat(3, 1fr); }
+        nav a { font-size: 12px; }
+        .rule, .account { display: none; }
+        main { padding: 30px 20px; }
+        .top { align-items: flex-start; flex-direction: column; }
+        .columns { grid-template-columns: 1fr; gap: 34px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside>
+        <p class="brand">SERVICE BOOKING</p>
+        <nav aria-label="Main navigation"><a class="active" href="#">Overview</a><a href="#">Services</a><a href="#">My bookings</a></nav>
+        <div class="rule"></div><p class="account">Alex Morgan<br>Customer account</p>
+      </aside>
+      <main>
+        <section class="top">
+          <h1>Your bookings, at a glance.</h1>
+          <p>Manage appointments and discover available services.</p>
+        </section>
+        <div class="columns">
+          <section>
+            <h2>Upcoming bookings</h2>
+            <article class="booking marks">
+              <span class="date">THU<br>18 JUN</span>
+              <div class="booking-copy"><strong>Example service</strong><span class="muted">2:30 PM · Service appointment</span><br><span class="status">Pending</span></div>
+            </article>
+            <article class="booking"><span class="date">NO DATE</span><div class="booking-copy"><strong>No other bookings</strong><span class="muted">New appointments appear here.</span></div></article>
+            <a class="all" href="#">See all bookings →</a>
+          </section>
+          <section>
+            <h2>Explore services</h2>
+            <article class="service"><div><strong>Example service</strong><span class="muted">Description · Duration · Price</span></div><a class="button" href="#">Details</a></article>
+            <article class="service"><div><strong>Example service</strong><span class="muted">Description · Duration · Price</span></div><a class="button" href="#">Details</a></article>
+            <a class="all" href="#">Browse all services →</a>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

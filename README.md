@@ -13,6 +13,21 @@ docker compose up --build
 
 The API listens at `http://localhost:8000`. Check `http://localhost:8000/health` for its health response. Compose waits for PostgreSQL to pass its readiness check before it starts the backend.
 
+## Frontend setup
+
+Start the backend and apply its migration as described above. Then configure and run the Next.js app:
+
+```sh
+cp frontend/.env.local.example frontend/.env.local
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. The frontend calls the API at `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8000`). Ensure the root `.env` allows the frontend origin with `CORS_ORIGINS=http://localhost:3000`; if Compose is already running, recreate the backend with `docker compose up -d --force-recreate backend`.
+
+Customers can register from the app. New accounts receive the `CUSTOMER` role. Create an administrator with the backend command below, then sign in through the same login page; role-based navigation sends each user to the appropriate dashboard. Customer pages include service discovery, booking creation, and booking management. Administrator pages include booking totals, service management, and booking status management.
+
 When Compose is running, open a second terminal and apply the database migration:
 
 ```sh

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Appointment Docket — Service booking</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f4efe4; color: #263b3b; font: 15px/1.5 Arial, sans-serif; }
+      .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+      aside { padding: 32px 22px; background: #263b3b; color: #f4efe4; }
+      .brand { margin: 0 0 54px; font-size: 15px; font-weight: 700; letter-spacing: .03em; }
+      nav { display: grid; gap: 8px; }
+      nav a { padding: 11px 12px; color: #d3ddd2; text-decoration: none; }
+      nav a.active { background: #354d4c; color: white; }
+      main { max-width: 1220px; width: 100%; margin: auto; padding: 46px 56px 64px; }
+      .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 42px; }
+      h1 { margin: 0; font-size: 34px; letter-spacing: -.03em; }
+      .profile { font-size: 14px; }
+      .body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr); gap: 44px; align-items: start; }
+      h2 { margin: 0 0 20px; font-size: 21px; letter-spacing: -.02em; }
+      .booking { display: grid; grid-template-columns: 148px 1fr; background: #fffdf8; border: 1px solid #d9d3c8; }
+      .date { display: grid; place-content: center; min-height: 180px; background: #c7d565; text-align: center; }
+      .date strong { display: block; font-size: 42px; line-height: 1; }
+      .details { padding: 23px 26px; }
+      .label { font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+      .details h3 { margin: 9px 0 4px; font-size: 20px; }
+      .muted { color: #596966; }
+      .button { display: inline-block; margin-top: 16px; padding: 10px 15px; background: #263b3b; color: white; font-size: 13px; text-decoration: none; }
+      .services { margin-top: 40px; }
+      .service-row { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid #d9d3c8; }
+      .service-row span:last-child { white-space: nowrap; }
+      .search { margin: 0 0 16px; padding: 13px 15px; border: 1px solid #bcb8ac; background: #fffdf8; color: #596966; }
+      .side-note { padding: 20px; background: #e9e3d8; }
+      .side-note p { margin: 0; color: #596966; }
+      @media (max-width: 760px) {
+        .app { grid-template-columns: 1fr; }
+        aside { padding: 16px; }
+        .brand { margin: 0 0 14px; }
+        nav { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        nav a { padding: 8px; font-size: 12px; text-align: center; }
+        main { padding: 28px 20px; }
+        .body { grid-template-columns: 1fr; gap: 24px; }
+        .booking { grid-template-columns: 100px 1fr; }
+        .date { min-height: 150px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside>
+        <p class="brand">SERVICE BOOKING</p>
+        <nav aria-label="Main navigation">
+          <a class="active" href="#">Overview</a>
+          <a href="#">Find a service</a>
+          <a href="#">My bookings</a>
+        </nav>
+      </aside>
+      <main>
+        <div class="top">
+          <h1>Good morning, Alex</h1>
+          <span class="profile">Alex Morgan</span>
+        </div>
+        <div class="body">
+          <section>
+            <h2>Your next booking</h2>
+            <article class="booking">
+              <div class="date"><span>THU</span><strong>18</strong><span>JUNE</span></div>
+              <div class="details">
+                <span class="label">EXAMPLE SERVICE</span>
+                <h3>Service appointment</h3>
+                <span class="muted">2:30 PM · Pending confirmation</span>
+                <br><a class="button" href="#">View booking</a>
+              </div>
+            </article>
+            <div class="services">
+              <h2>Explore services</h2>
+              <div class="search">Search by service name</div>
+              <div class="service-row"><span>Example service</span><span>From $— →</span></div>
+              <div class="service-row"><span>Example service</span><span>View details →</span></div>
+            </div>
+          </section>
+          <aside class="side-note">
+            <h2>Make time for what matters</h2>
+            <p>Browse available services and choose a time that works for you.</p>
+            <a class="button" href="#">Browse services</a>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

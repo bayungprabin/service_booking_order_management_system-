@@ -1,0 +1,161 @@
+import type {
+  ApiProblem,
+  Booking,
+  BookingFilters,
+  BookingPayload,
+  BookingStatus,
+  Page,
+  Service,
+  ServiceFilters,
+  ServicePayload,
+  User,
+} from "@/lib/types";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
+  "http://localhost:8000";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+function getErrorMessage(problem: ApiProblem): string {
+  if (typeof problem.detail === "string") {
+    return problem.detail;
+  }
+
+  const firstError = problem.detail.find((item) => item.msg);
+  return firstError?.msg ?? "The request could not be completed.";
+}
+
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const token =
+    typeof window === "undefined"
+      ? null
+      : window.sessionStorage.getItem("service-booking-token");
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+
+  if (init.body !== undefined) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers,
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    let problem: ApiProblem;
+    try {
+      problem = (await response.json()) as ApiProblem;
+    } catch {
+      throw new ApiError(
+        `The server returned an unexpected response (${response.status}).`,
+        response.status,
+        "invalid_response",
+      );
+    }
+    throw new ApiError(
+      getErrorMessage(problem),
+      response.status,
+      problem.code,
+    );
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return (await response.json()) as T;
+}
+
+function jsonBody(value: unknown): string {
+  return JSON.stringify(value);
+}
+
+function queryString(params: object): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+export const api = {
+  register: (payload: {
+    email: string;
+    full_name: string;
+    password: string;
+  }) =>
+    request<User>("/auth/register", {
+      method: "POST",
+      body: jsonBody(payload),
+    }),
+
+  login: (payload: { email: string; password: string }) =>
+    request<{ access_token: string; token_type: string }>("/auth/login", {
+      method: "POST",
+      body: jsonBody(payload),
+    }),
+
+  currentUser: () => request<User>("/auth/me"),
+
+  services: (filters: ServiceFilters = {}) =>
+    request<Page<Service>>(`/services${queryString(filters)}`),
+
+  service: (serviceId: number) => request<Service>(`/services/${serviceId}`),
+
+  createService: (payload: ServicePayload) =>
+    request<Service>("/services", {
+      method: "POST",
+      body: jsonBody(payload),
+    }),
+
+  updateService: (serviceId: number, payload: Partial<ServicePayload>) =>
+    request<Service>(`/services/${serviceId}`, {
+      method: "PATCH",
+      body: jsonBody(payload),
+    }),
+
+  deactivateService: (serviceId: number) =>
+    request<void>(`/services/${serviceId}`, { method: "DELETE" }),
+
+  customerBookings: (filters: Omit<BookingFilters, "date_from" | "date_to"> = {}) =>
+    request<Page<Booking>>(`/bookings${queryString(filters)}`),
+
+  adminBookings: (filters: BookingFilters = {}) =>
+    request<Page<Booking>>(`/admin/bookings${queryString(filters)}`),
+
+  createBooking: (payload: BookingPayload) =>
+    request<Booking>("/bookings", {
+      method: "POST",
+      body: jsonBody(payload),
+    }),
+
+  cancelBooking: (bookingId: number) =>
+    request<Booking>(`/bookings/${bookingId}/cancel`, { method: "POST" }),
+
+  updateBookingStatus: (bookingId: number, status: BookingStatus) =>
+    request<Booking>(`/admin/bookings/${bookingId}/status`, {
+      method: "PATCH",
+      body: jsonBody({ status }),
+    }),
+};

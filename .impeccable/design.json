@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T11:31:53Z",
+  "title": "Design System: Service Booking",
+  "extensions": {
+    "colorMeta": {
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "tonalRamp": [
+          "oklch(15% 0.205 266.5)",
+          "oklch(26% 0.205 266.5)",
+          "oklch(37% 0.205 266.5)",
+          "oklch(48% 0.205 266.5)",
+          "oklch(60% 0.205 266.5)",
+          "oklch(72% 0.205 266.5)",
+          "oklch(84% 0.205 266.5)",
+          "oklch(95% 0.205 266.5)"
+        ]
+      },
+      "lime": {
+        "role": "secondary",
+        "displayName": "Index Lime",
+        "tonalRamp": [
+          "oklch(15% 0.163 116.7)",
+          "oklch(26% 0.163 116.7)",
+          "oklch(37% 0.163 116.7)",
+          "oklch(48% 0.163 116.7)",
+          "oklch(60% 0.163 116.7)",
+          "oklch(72% 0.163 116.7)",
+          "oklch(84% 0.163 116.7)",
+          "oklch(95% 0.163 116.7)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Index Paper",
+        "tonalRamp": [
+          "oklch(15% 0.008 106.5)",
+          "oklch(26% 0.008 106.5)",
+          "oklch(37% 0.008 106.5)",
+          "oklch(48% 0.008 106.5)",
+          "oklch(60% 0.008 106.5)",
+          "oklch(72% 0.008 106.5)",
+          "oklch(84% 0.008 106.5)",
+          "oklch(95% 0.008 106.5)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Index Ink",
+        "tonalRamp": [
+          "oklch(15% 0.007 145.4)",
+          "oklch(26% 0.007 145.4)",
+          "oklch(37% 0.007 145.4)",
+          "oklch(48% 0.007 145.4)",
+          "oklch(60% 0.007 145.4)",
+          "oklch(72% 0.007 145.4)",
+          "oklch(84% 0.007 145.4)",
+          "oklch(95% 0.007 145.4)"
+        ]
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "control-feedback",
+        "value": "140ms ease-out",
+        "purpose": "Background, text, and border-color transitions on buttons and dashboard count links."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Lime action for the main task on a surface.",
+      "html": "<button class=\"ds-button-primary\">Continue</button>",
+      "css": ".ds-button-primary { min-height: 42px; padding: 10px 15px; border: 1px solid transparent; background: var(--lime); color: var(--ink); font: 650 13px/1.2 'Archivo Variable', Arial, sans-serif; } .ds-button-primary:hover { background: #e3f587; } .ds-button-primary:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "High-contrast action for submit and recovery controls.",
+      "html": "<button class=\"ds-button-dark\">Apply filters</button>",
+      "css": ".ds-button-dark { min-height: 42px; padding: 10px 15px; border: 1px solid transparent; background: var(--ink); color: #fff; font: 650 13px/1.2 'Archivo Variable', Arial, sans-serif; } .ds-button-dark:hover { background: #3e443f; } .ds-button-dark:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Square, labeled form control with a visible focus state.",
+      "html": "<label class=\"ds-field\"><span>Service name</span><input type=\"text\" placeholder=\"Search services\"></label>",
+      "css": ".ds-field { display: grid; gap: 7px; color: var(--ink); font: 650 13px/1.5 'Archivo Variable', Arial, sans-serif; } .ds-field input { width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid #929990; border-radius: 0; background: #fff; color: var(--ink); font: 400 15px/1.5 'Archivo Variable', Arial, sans-serif; } .ds-field input:focus-visible { border-color: var(--cobalt); outline: 2px solid var(--cobalt); outline-offset: 1px; }"
+    },
+    {
+      "name": "Service Card",
+      "kind": "card",
+      "refersTo": "service-card",
+      "description": "Grid cell for a real service name, details, and action.",
+      "html": "<article class=\"ds-service-card\"><strong>Service name</strong><p>Duration and service details</p></article>",
+      "css": ".ds-service-card { display: flex; min-height: 190px; flex-direction: column; gap: 8px; padding: 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; color: var(--ink); font: 400 15px/1.5 'Archivo Variable', Arial, sans-serif; } .ds-service-card strong { color: var(--cobalt); font-size: 20px; font-weight: 650; } .ds-service-card p { margin: 0; color: var(--muted); font-size: 13px; }"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Cobalt shell with a lime marker for the active destination.",
+      "html": "<nav class=\"ds-navigation\"><a href=\"#services\" aria-current=\"page\">Services</a></nav>",
+      "css": ".ds-navigation { display: flex; min-height: 48px; align-items: stretch; background: var(--cobalt); } .ds-navigation a { display: inline-flex; align-items: center; padding: 0 15px; border-bottom: 3px solid var(--lime); color: #fff; font: 650 13px/1.2 'Archivo Variable', Arial, sans-serif; text-decoration: none; } .ds-navigation a:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "booking-status",
+      "description": "Compact booking state with a dot and semantic colors.",
+      "html": "<span class=\"ds-status-badge\">Confirmed</span>",
+      "css": ".ds-status-badge { display: inline-flex; width: fit-content; align-items: center; gap: 7px; padding: 5px 8px; background: #e0eddf; color: #245c3e; font: 650 11px/1.2 'Archivo Variable', Arial, sans-serif; } .ds-status-badge::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ''; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Swiss Service Index",
+    "overview": "The interface uses a visible, typographic grid to make discovery, appointment details, and booking status quick to scan. Archivo Variable supplies a direct, contemporary voice; cobalt anchors navigation and links, while lime marks the primary action and upcoming-booking summary.\n\nSurfaces stay flat and rely on one-pixel rules, square corners, and spacing to establish hierarchy. Familiar form controls remain clear and responsive rather than being restyled into decorative objects.",
+    "keyCharacteristics": [
+      "Grid-led layouts with strong typographic hierarchy.",
+      "Cobalt navigation and lime action/status emphasis.",
+      "Flat surfaces, square corners, and fine neutral rules."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Accent Rule",
+        "body": "Cobalt carries navigation and links; lime is reserved for primary action and meaningful booking emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Grid-First Type Rule",
+        "body": "Use weight, scale, and alignment for emphasis; keep tracking at or above -0.04em.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Use borders and surface color to define layers; do not add decorative shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep catalogue filters and service results visible in the same browsing flow.",
+      "Do use the palette's semantic colors consistently for booking states.",
+      "Do preserve the one-pixel grid and visible keyboard focus."
+    ],
+    "donts": [
+      "Don't use shadows or rounded cards as a substitute for grid structure.",
+      "Don't use lime for decorative emphasis unrelated to a primary action or booking status.",
+      "Don't hide the catalogue behind dashboard-style summary metrics."
+    ]
+  }
+}
