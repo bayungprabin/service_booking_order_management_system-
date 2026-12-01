@@ -47,6 +47,8 @@ Customers can create bookings with `POST /bookings`, list their own bookings wit
 
 Administrators can list and filter all bookings with `GET /admin/bookings`, read a booking with `GET /admin/bookings/{booking_id}`, and change its status with `PATCH /admin/bookings/{booking_id}/status`. Admin listing supports `status`, inclusive `date_from` and `date_to` bounds, `sort_by` (`id`, `booking_date`, `start_time`, `status`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`.
 
+Live booking updates use an in-process WebSocket manager. Keep `WEB_CONCURRENCY=1`. The manager does not share events across worker processes or replicas. Docker Compose and Render set one worker. Multiple workers require shared publish and subscribe messaging.
+
 `GET /users` is admin-only and paginated. It supports optional `role` and `search` filters, `sort_by` (`id`, `email`, `full_name`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`; responses never include password hashes.
 
 Bookings start as `PENDING` and follow this state machine: `PENDING` can become `CONFIRMED` or `CANCELLED`; `CONFIRMED` can become `IN_PROGRESS` or `CANCELLED`; `IN_PROGRESS` can become `COMPLETED`; `COMPLETED` and `CANCELLED` are terminal. An invalid status change returns `409 Conflict`. Active bookings (`PENDING`, `CONFIRMED`, or `IN_PROGRESS`) share a capacity limit for each exact service/date/start-time slot. `MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT` sets that limit and defaults to `3`. `CANCELLATION_MIN_HOURS_BEFORE_START` defaults to `2`; customer cancellation is allowed only when the booking starts strictly more than that many hours away. Both settings are passed to the backend by Docker Compose and can be overridden in `.env`.

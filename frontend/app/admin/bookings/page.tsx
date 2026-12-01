@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell, RoleGate } from "@/components/app-shell";
 import {
   EmptyState,
@@ -13,6 +13,10 @@ import {
 } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import {
+  subscribeToAdminBookingEvents,
+  type AdminBookingConnectionState,
+} from "@/lib/admin-booking-events";
+import {
   bookingStatuses,
   formatDate,
   formatTime,
@@ -22,6 +26,12 @@ import type { AdminBooking, BookingFilters, BookingStatus } from "@/lib/types";
 import { useApiResource } from "@/lib/use-api-resource";
 
 const PAGE_SIZE = 10;
+const CONNECTION_STATE_LABELS: Record<AdminBookingConnectionState, string> = {
+  connecting: "Connecting to live updates…",
+  connected: "Live updates connected.",
+  reconnecting: "Reconnecting live updates…",
+  disconnected: "Live updates disconnected.",
+};
 
 function AdminBookingsContent() {
   const [statusInput, setStatusInput] = useState<BookingStatus | "">("");
@@ -37,7 +47,12 @@ function AdminBookingsContent() {
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [reload, setReload] = useState(0);
+  const [connectionState, setConnectionState] =
+    useState<AdminBookingConnectionState>("connecting");
 
+  const refreshBookings = useCallback(() => {
+    setReload((count) => count + 1);
+  }, []);
   const loadBookings = useCallback(
     () => api.adminBookings({ ...filters, page: filters.page ?? 1, size: PAGE_SIZE }),
     [filters],
@@ -47,6 +62,16 @@ function AdminBookingsContent() {
     error,
     loading,
   } = useApiResource(`admin-bookings-${JSON.stringify([filters, reload])}`, loadBookings);
+
+  useEffect(
+    () =>
+      subscribeToAdminBookingEvents({
+        onEvent: refreshBookings,
+        onReady: refreshBookings,
+        onConnectionStateChange: setConnectionState,
+      }),
+    [refreshBookings],
+  );
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -97,6 +122,9 @@ function AdminBookingsContent() {
           ? cause.message
           : "We couldn’t update this booking. Check your connection and try again.",
       );
+      if (cause instanceof ApiError && cause.status === 409) {
+        refreshBookings();
+      }
     } finally {
       setUpdatingId(null);
     }
@@ -108,6 +136,9 @@ function AdminBookingsContent() {
         title="Manage bookings."
         description="Filter by status or date, then move each booking to a valid next state."
       />
+      <p aria-live="polite" className="small-copy" role="status">
+        {CONNECTION_STATE_LABELS[connectionState]}
+      </p>
       <form className="status-filter-row" onSubmit={applyFilters}>
         <div className="field-group">
           <label className="field-label" htmlFor="admin-status">Status</label>

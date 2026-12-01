@@ -13,6 +13,24 @@ import type {
 } from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+const TOKEN_KEY = "service-booking-token";
+
+export function getAccessToken(): string | null {
+  return typeof window === "undefined"
+    ? null
+    : window.sessionStorage.getItem(TOKEN_KEY);
+}
+
+export function adminBookingEventsUrl(): string | null {
+  if (!API_BASE_URL) return null;
+
+  const url = new URL(API_BASE_URL);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  url.pathname = `${url.pathname.replace(/\/+$/, "")}/ws/admin/bookings`;
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}
 
 export class ApiError extends Error {
   constructor(
@@ -42,10 +60,7 @@ async function request<T>(
     throw new Error("NEXT_PUBLIC_API_URL is not configured.");
   }
 
-  const token =
-    typeof window === "undefined"
-      ? null
-      : window.sessionStorage.getItem("service-booking-token");
+  const token = getAccessToken();
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
 

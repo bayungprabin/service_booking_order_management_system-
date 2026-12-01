@@ -7,6 +7,20 @@ export type BookingStatus =
   | "COMPLETED"
   | "CANCELLED";
 
+export interface BookingStatusChangedEvent {
+  type: "booking.updated";
+  booking_id: number;
+  status: BookingStatus;
+}
+
+export interface BookingEventsReady {
+  type: "connection.ready";
+}
+
+export type AdminBookingEventsMessage =
+  | BookingStatusChangedEvent
+  | BookingEventsReady;
+
 export interface User {
   id: number;
   email: string;

@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.v1.routes.admin_bookings import router as admin_bookings_router
+from app.api.v1.routes.admin_booking_events import router as admin_booking_events_router
 from app.api.v1.routes.auth import router as auth_router
 from app.api.v1.routes.bookings import router as bookings_router
 from app.api.v1.routes.services import router as services_router
@@ -53,6 +54,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     application.include_router(services_router)
     application.include_router(bookings_router)
     application.include_router(admin_bookings_router)
+    application.include_router(admin_booking_events_router)
     application.include_router(users_router)
 
     @application.get(
