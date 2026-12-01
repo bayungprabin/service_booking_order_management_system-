@@ -123,7 +123,7 @@ function BookingFormPageContent() {
               <div className="notice" role="status">
                 <div>
                   <strong>Booking request sent.</strong>
-                  <p>Your booking is pending confirmation.</p>
+                  <p className="small-cop">Your booking is pending confirmation.</p>
                   <div className="button-row">
                     <Link className="button button-dark" href="/bookings">View my bookings</Link>
                     <button className="button button-outline" onClick={() => router.push("/services")} type="button">Browse more</button>
