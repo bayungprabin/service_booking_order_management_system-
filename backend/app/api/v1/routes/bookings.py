@@ -86,7 +86,8 @@ def cancel(
 ) -> BookingResponse:
     booking = cancel_customer_booking(db, current_user.id, booking_id)
     background_tasks.add_task(
-        booking_event_connections.broadcast,
+        booking_event_connections.broadcast_booking_update,
+        booking.user_id,
         BookingStatusChangedEvent(booking_id=booking.id, status=booking.status),
     )
     return booking

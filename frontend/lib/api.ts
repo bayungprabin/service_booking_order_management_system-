@@ -21,12 +21,12 @@ export function getAccessToken(): string | null {
     : window.sessionStorage.getItem(TOKEN_KEY);
 }
 
-export function adminBookingEventsUrl(): string | null {
+export function bookingEventsUrl(audience: "admin" | "customer"): string | null {
   if (!API_BASE_URL) return null;
 
   const url = new URL(API_BASE_URL);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-  url.pathname = `${url.pathname.replace(/\/+$/, "")}/ws/admin/bookings`;
+  url.pathname = `${url.pathname.replace(/\/+$/, "")}/ws/${audience}/bookings`;
   url.search = "";
   url.hash = "";
   return url.toString();

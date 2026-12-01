@@ -16,18 +16,21 @@ router = APIRouter()
 WEBSOCKET_AUTH_TIMEOUT_SECONDS = 10
 
 
-def _authenticate_and_release_session(token: str, db: Session) -> UserRole:
+def _authenticate_and_release_session(
+    token: str,
+    db: Session,
+) -> tuple[int, UserRole]:
     try:
-        return get_current_user_from_token(token, db).role
+        user = get_current_user_from_token(token, db)
+        return user.id, user.role
     finally:
         db.rollback()
 
 
-@router.websocket("/ws/admin/bookings")
-async def admin_booking_events(
+async def _authenticate_websocket(
     websocket: WebSocket,
-    db: Session = Depends(get_db),
-) -> None:
+    db: Session,
+) -> tuple[int, UserRole] | None:
     await websocket.accept()
     try:
         handshake_data = await asyncio.wait_for(
@@ -50,18 +53,23 @@ async def admin_booking_events(
         return
 
     try:
-        role = await run_in_threadpool(
+        user_context = await run_in_threadpool(
             _authenticate_and_release_session, handshake.token, db
         )
     except HTTPException:
         await websocket.close(code=4401, reason="Authentication required")
-        return
+        return None
+    return user_context
 
-    if role is not UserRole.ADMIN:
-        await websocket.close(code=4403, reason="Administrator role required")
-        return
 
-    booking_event_connections.connect(websocket)
+async def _stream_booking_events(
+    websocket: WebSocket,
+    customer_id: int | None = None,
+) -> None:
+    if customer_id is None:
+        booking_event_connections.connect_admin(websocket)
+    else:
+        booking_event_connections.connect_customer(customer_id, websocket)
     try:
         ready = BookingEventsReady()
         await websocket.send_json(ready.model_dump(mode="json"))
@@ -70,4 +78,39 @@ async def admin_booking_events(
     except WebSocketDisconnect:
         pass
     finally:
-        booking_event_connections.disconnect(websocket)
+        if customer_id is None:
+            booking_event_connections.disconnect_admin(websocket)
+        else:
+            booking_event_connections.disconnect_customer(customer_id, websocket)
+
+
+@router.websocket("/ws/admin/bookings")
+async def admin_booking_events(
+    websocket: WebSocket,
+    db: Session = Depends(get_db),
+) -> None:
+    user_context = await _authenticate_websocket(websocket, db)
+    if user_context is None:
+        return
+    _, role = user_context
+    if role is not UserRole.ADMIN:
+        await websocket.close(code=4403, reason="Administrator role required")
+        return
+
+    await _stream_booking_events(websocket)
+
+
+@router.websocket("/ws/customer/bookings")
+async def customer_booking_events(
+    websocket: WebSocket,
+    db: Session = Depends(get_db),
+) -> None:
+    user_context = await _authenticate_websocket(websocket, db)
+    if user_context is None:
+        return
+    user_id, role = user_context
+    if role is not UserRole.CUSTOMER:
+        await websocket.close(code=4403, reason="Customer role required")
+        return
+
+    await _stream_booking_events(websocket, customer_id=user_id)

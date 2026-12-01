@@ -1,11 +1,11 @@
-import { adminBookingEventsUrl, getAccessToken } from "@/lib/api";
+import { bookingEventsUrl, getAccessToken } from "@/lib/api";
 import { bookingStatuses } from "@/lib/format";
 import type {
-  AdminBookingEventsMessage,
+  BookingEventsMessage,
   BookingStatusChangedEvent,
 } from "@/lib/types";
 
-export type AdminBookingConnectionState =
+export type BookingEventsConnectionState =
   | "connecting"
   | "connected"
   | "reconnecting"
@@ -14,7 +14,7 @@ export type AdminBookingConnectionState =
 interface SubscriptionCallbacks {
   onEvent: (event: BookingStatusChangedEvent) => void;
   onReady: () => void;
-  onConnectionStateChange: (state: AdminBookingConnectionState) => void;
+  onConnectionStateChange: (state: BookingEventsConnectionState) => void;
 }
 
 const INITIAL_RECONNECT_DELAY_MS = 1_000;
@@ -24,9 +24,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function parseAdminBookingEventsMessage(
+export function parseBookingEventsMessage(
   value: unknown,
-): AdminBookingEventsMessage | null {
+): BookingEventsMessage | null {
   if (!isRecord(value)) return null;
 
   if (
@@ -56,7 +56,8 @@ export function parseAdminBookingEventsMessage(
   };
 }
 
-export function subscribeToAdminBookingEvents(
+export function subscribeToBookingEvents(
+  audience: "admin" | "customer",
   callbacks: SubscriptionCallbacks,
 ): () => void {
   let stopped = false;
@@ -79,7 +80,7 @@ export function subscribeToAdminBookingEvents(
   const connect = () => {
     if (stopped) return;
     const token = getAccessToken();
-    const url = adminBookingEventsUrl();
+    const url = bookingEventsUrl(audience);
     if (!token || !url) {
       callbacks.onConnectionStateChange("disconnected");
       return;
@@ -105,7 +106,7 @@ export function subscribeToAdminBookingEvents(
         return;
       }
 
-      const event = parseAdminBookingEventsMessage(payload);
+      const event = parseBookingEventsMessage(payload);
       if (!event) return;
       if (event.type === "connection.ready") {
         hasConnected = true;
@@ -127,11 +128,9 @@ export function subscribeToAdminBookingEvents(
       }
       reconnect();
     };
-
-    connection.onerror = () => connection.close();
   };
 
-  connect();
+  queueMicrotask(connect);
 
   return () => {
     stopped = true;

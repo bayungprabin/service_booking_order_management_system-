@@ -13,9 +13,9 @@ import {
 } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import {
-  subscribeToAdminBookingEvents,
-  type AdminBookingConnectionState,
-} from "@/lib/admin-booking-events";
+  subscribeToBookingEvents,
+  type BookingEventsConnectionState,
+} from "@/lib/booking-events";
 import {
   bookingStatuses,
   formatDate,
@@ -26,7 +26,7 @@ import type { AdminBooking, BookingFilters, BookingStatus } from "@/lib/types";
 import { useApiResource } from "@/lib/use-api-resource";
 
 const PAGE_SIZE = 10;
-const CONNECTION_STATE_LABELS: Record<AdminBookingConnectionState, string> = {
+const CONNECTION_STATE_LABELS: Record<BookingEventsConnectionState, string> = {
   connecting: "Connecting to live updates…",
   connected: "Live updates connected.",
   reconnecting: "Reconnecting live updates…",
@@ -48,7 +48,7 @@ function AdminBookingsContent() {
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [reload, setReload] = useState(0);
   const [connectionState, setConnectionState] =
-    useState<AdminBookingConnectionState>("connecting");
+    useState<BookingEventsConnectionState>("connecting");
 
   const refreshBookings = useCallback(() => {
     setReload((count) => count + 1);
@@ -65,7 +65,7 @@ function AdminBookingsContent() {
 
   useEffect(
     () =>
-      subscribeToAdminBookingEvents({
+      subscribeToBookingEvents("admin", {
         onEvent: refreshBookings,
         onReady: refreshBookings,
         onConnectionStateChange: setConnectionState,

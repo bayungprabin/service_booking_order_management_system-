@@ -68,7 +68,8 @@ def update_status(
 ) -> AdminBookingResponse:
     booking = transition_booking_status(db, booking_id, payload.status)
     background_tasks.add_task(
-        booking_event_connections.broadcast,
+        booking_event_connections.broadcast_booking_update,
+        booking.user_id,
         BookingStatusChangedEvent(booking_id=booking.id, status=booking.status),
     )
     return booking

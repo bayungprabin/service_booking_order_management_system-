@@ -47,7 +47,7 @@ Customers can create bookings with `POST /bookings`, list their own bookings wit
 
 Administrators can list and filter all bookings with `GET /admin/bookings`, read a booking with `GET /admin/bookings/{booking_id}`, and change its status with `PATCH /admin/bookings/{booking_id}/status`. Admin listing supports `status`, inclusive `date_from` and `date_to` bounds, `sort_by` (`id`, `booking_date`, `start_time`, `status`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`.
 
-Live booking updates use an in-process WebSocket manager. Keep `WEB_CONCURRENCY=1`. The manager does not share events across worker processes or replicas. Docker Compose and Render set one worker. Multiple workers require shared publish and subscribe messaging.
+Live booking updates use `/ws/admin/bookings` for administrators and `/ws/customer/bookings` for customers. Customers receive updates only for their own bookings; both pages refetch their REST list after an event. The in-process WebSocket manager requires one worker and one backend instance. Docker Compose and Render set `WEB_CONCURRENCY=1`; multiple workers or instances require shared publish and subscribe messaging.
 
 `GET /users` is admin-only and paginated. It supports optional `role` and `search` filters, `sort_by` (`id`, `email`, `full_name`, or `created_at`), `sort_order` (`asc` or `desc`), `page`, and `size`; responses never include password hashes.
 

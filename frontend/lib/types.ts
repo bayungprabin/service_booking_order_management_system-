@@ -17,7 +17,7 @@ export interface BookingEventsReady {
   type: "connection.ready";
 }
 
-export type AdminBookingEventsMessage =
+export type BookingEventsMessage =
   | BookingStatusChangedEvent
   | BookingEventsReady;
 

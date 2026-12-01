@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { AppShell, RoleGate } from "@/components/app-shell";
 import {
@@ -15,11 +15,25 @@ import {
   StatusBadge,
 } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
+import {
+  subscribeToBookingEvents,
+  type BookingEventsConnectionState,
+} from "@/lib/booking-events";
 import { bookingStatuses, formatDate, formatTime } from "@/lib/format";
 import { useApiResource } from "@/lib/use-api-resource";
-import type { Booking, BookingStatus } from "@/lib/types";
+import type {
+  Booking,
+  BookingStatus,
+  BookingStatusChangedEvent,
+} from "@/lib/types";
 
 const PAGE_SIZE = 10;
+const CONNECTION_STATE_LABELS: Record<BookingEventsConnectionState, string> = {
+  connecting: "Connecting to live updates…",
+  connected: "Live updates connected.",
+  reconnecting: "Reconnecting live updates…",
+  disconnected: "Live updates disconnected.",
+};
 
 function CustomerBookingsContent() {
   const [page, setPage] = useState(1);
@@ -29,7 +43,21 @@ function CustomerBookingsContent() {
   const [selected, setSelected] = useState<Booking | null>(null);
   const [canceling, setCanceling] = useState(false);
   const [reload, setReload] = useState(0);
+  const [connectionState, setConnectionState] =
+    useState<BookingEventsConnectionState>("connecting");
 
+  const refreshBookings = useCallback((event?: BookingStatusChangedEvent) => {
+    setReload((count) => count + 1);
+    if (
+      event &&
+      event.status !== "PENDING" &&
+      event.status !== "CONFIRMED"
+    ) {
+      setSelected((current) =>
+        current?.id === event.booking_id ? null : current,
+      );
+    }
+  }, []);
   const loadBookings = useCallback(
     () =>
       api.customerBookings({
@@ -47,6 +75,16 @@ function CustomerBookingsContent() {
     loading,
   } = useApiResource(`customer-bookings-${page}-${status}-${reload}`, loadBookings);
 
+  useEffect(
+    () =>
+      subscribeToBookingEvents("customer", {
+        onEvent: refreshBookings,
+        onReady: () => refreshBookings(),
+        onConnectionStateChange: setConnectionState,
+      }),
+    [refreshBookings],
+  );
+
   const cancelBooking = async () => {
     if (!selected) return;
     setCanceling(true);
@@ -63,6 +101,10 @@ function CustomerBookingsContent() {
           ? cause.message
           : "We couldn’t cancel this booking. Check your connection and try again.",
       );
+      if (cause instanceof ApiError && cause.status === 409) {
+        setSelected(null);
+        refreshBookings();
+      }
     } finally {
       setCanceling(false);
     }
@@ -75,6 +117,9 @@ function CustomerBookingsContent() {
         description="Review appointment dates, notes, and current status."
         action={<Link className="button button-dark" href="/services">Find a service <ArrowRight aria-hidden="true" size={15} /></Link>}
       />
+      <p aria-live="polite" className="small-copy" role="status">
+        {CONNECTION_STATE_LABELS[connectionState]}
+      </p>
       <div className="status-filter-row">
         <div className="field-group">
           <label className="field-label" htmlFor="booking-status">Filter by status</label>
