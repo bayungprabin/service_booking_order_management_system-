@@ -2,15 +2,19 @@ import logging
 
 from fastapi import FastAPI
 
-from app.core.config import Settings
+from app.api.v1.routes.auth import router as auth_router
+from app.core.config import get_settings
+from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.schemas.health import HealthResponse
 
-settings = Settings()
+settings = get_settings()
 configure_logging(settings.log_level)
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title=settings.app_name)
+register_exception_handlers(app)
+app.include_router(auth_router)
 logger.info("Application configured for %s", settings.environment)
 
 

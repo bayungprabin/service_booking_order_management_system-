@@ -6,6 +6,8 @@ Copy `.env.example` to `.env`, then start PostgreSQL and the API:
 
 ```sh
 cp .env.example .env
+openssl rand -hex 32
+# Set JWT_SECRET_KEY in .env to the generated value.
 docker compose up --build
 ```
 
@@ -15,6 +17,21 @@ When Compose is running, open a second terminal and apply the database migration
 
 ```sh
 docker compose exec backend alembic upgrade head
+```
+
+Create the first administrator interactively (the password is not echoed):
+
+```sh
+docker compose exec backend python -m app.seed_admin
+```
+
+Authentication endpoints are available at `POST /auth/register`, `POST /auth/login`, and `GET /auth/me`. New registrations always receive the `CUSTOMER` role. Login returns a bearer access token; the signing key and expiry are configured with `JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES`.
+
+Run the backend tests locally with:
+
+```sh
+python3 -m pip install -r backend/requirements-dev.txt
+PYTHONPATH=backend python3 -m pytest backend/tests
 ```
 
 The backend reads `DATABASE_URL` from its environment. Set the same local database credentials in `DATABASE_URL` and the `POSTGRES_*` variables when you change the defaults.
