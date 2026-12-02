@@ -38,7 +38,7 @@ export function AppShell({
   children: ReactNode;
   wide?: boolean;
 }) {
-  const { user, logout, status } = useAuth();
+  const { user, logout, status, error } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const navigation = getNavigation(user?.role ?? null);
@@ -74,8 +74,7 @@ export function AppShell({
               <button
                 className="icon-button signout-button"
                 onClick={() => {
-                  logout();
-                  router.replace("/services");
+                  void logout().then(() => router.replace("/services"));
                 }}
                 type="button"
               >
@@ -90,6 +89,8 @@ export function AppShell({
                 Create account <ArrowRight aria-hidden="true" size={15} />
               </Link>
             </>
+          ) : status === "error" ? (
+            <span role="alert">{error ?? "Your session could not be checked."}</span>
           ) : null}
         </div>
       </header>
@@ -143,7 +144,7 @@ export function RoleGate({
 }
 
 export function GuestGate({ children }: { children: ReactNode }) {
-  const { user, status } = useAuth();
+  const { user, status, error, retry } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -151,6 +152,17 @@ export function GuestGate({ children }: { children: ReactNode }) {
       router.replace(user.role === "ADMIN" ? "/admin" : "/dashboard");
     }
   }, [router, status, user]);
+
+  if (status === "error") {
+    return (
+      <AppShell>
+        <ErrorState
+          message={error ?? "Your session could not be checked."}
+          onRetry={retry}
+        />
+      </AppShell>
+    );
+  }
 
   if (status === "loading" || status === "authenticated") {
     return (

@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+import secrets
 
 import bcrypt
 import jwt
@@ -32,7 +33,7 @@ def create_access_token(user_id: int) -> str:
         minutes=settings.access_token_expire_minutes
     )
     return jwt.encode(
-        {"sub": str(user_id), "exp": expires_at},
+        {"sub": str(user_id), "exp": expires_at, "jti": secrets.token_urlsafe(16)},
         settings.jwt_secret_key.get_secret_value(),
         algorithm="HS256",
     )

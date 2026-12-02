@@ -35,7 +35,11 @@ docker compose exec backend python -m app.seed_demo
 
 The seed command is safe to rerun. It creates a demo administrator, a demo customer, and three sample services. Existing demo accounts keep their current passwords. Sign in through the app to use role-based navigation. Customer pages include service discovery, booking creation, and booking management. Administrator pages include booking totals, service management, and booking status management.
 
-Authentication endpoints are available at `POST /auth/register`, `POST /auth/login`, `POST /auth/token`, and `GET /auth/me`. New registrations always receive the `CUSTOMER` role. JSON clients can use `/auth/login`; Swagger's OAuth2 password flow uses the form-encoded `/auth/token` endpoint with the email in its `username` field. Open `http://localhost:8000/docs` and use **Authorize** to sign in. `SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES` configure token signing and expiry.
+Authentication endpoints include `POST /auth/register`, `POST /auth/login`, `POST /auth/token`, `POST /auth/refresh`, `POST /auth/logout`, and `GET /auth/me`. New registrations receive the `CUSTOMER` role. JSON clients use `/auth/login`. Swagger's OAuth2 password flow uses the form-encoded `/auth/token` endpoint with the email in its `username` field.
+
+Login returns a short-lived access JWT in JSON. It sets an opaque refresh token in an HttpOnly cookie scoped to `/auth`. `POST /auth/refresh` rotates the cookie and returns a new access JWT. `POST /auth/logout` revokes the token family and clears the cookie. Browser clients must send credentials and add their exact origin to `CORS_ORIGINS`. Development cookies use `SameSite=Lax`. Production cookies use `SameSite=None; Secure`.
+
+Open `http://localhost:8000/docs` and use **Authorize** to sign in. `SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES` configure access-token signing and expiry. `REFRESH_TOKEN_EXPIRE_DAYS` sets the refresh-token lifetime and defaults to `30`.
 
 Set `CORS_ORIGINS` to a comma-separated list of allowed browser origins, for example `http://localhost:3000,https://booking.example.com`. An empty value disables cross-origin browser access. Each request is logged with its method, path, status, and duration; query strings and request credentials are not logged. API errors use a JSON object with `detail` and `code`.
 

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("SECRET_KEY", "JWT_SECRET_KEY"),
     )
     access_token_expire_minutes: int = Field(gt=0)
+    refresh_token_expire_days: int = Field(default=30, gt=0)
     max_bookings_per_service_per_time_slot: int = Field(gt=0)
     cancellation_min_hours_before_start: int = Field(ge=0)
 
@@ -64,6 +65,7 @@ def get_settings() -> Settings:
             "SECRET_KEY": "SECRET_KEY",
             "JWT_SECRET_KEY": "SECRET_KEY",
             "access_token_expire_minutes": "ACCESS_TOKEN_EXPIRE_MINUTES",
+            "refresh_token_expire_days": "REFRESH_TOKEN_EXPIRE_DAYS",
             "max_bookings_per_service_per_time_slot": (
                 "MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT"
             ),

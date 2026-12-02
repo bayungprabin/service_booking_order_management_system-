@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { ApiError, api } from "@/lib/api";
+import {
+  AUTH_SESSION_EXPIRED_EVENT,
+  ApiError,
+  api,
+  clearAccessToken,
+  getAccessToken,
+  refreshAccessToken,
+  setAccessToken,
+} from "@/lib/api";
 import type { User } from "@/lib/types";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous" | "error";
@@ -19,11 +27,10 @@ interface AuthActions {
     full_name: string;
     password: string;
   }) => Promise<User>;
-  logout: () => void;
+  logout: () => Promise<void>;
   retry: () => void;
 }
 
-const TOKEN_KEY = "service-booking-token";
 const initialSnapshot: AuthSnapshot = {
   user: null,
   status: "loading",
@@ -54,14 +61,18 @@ function publish(next: AuthSnapshot) {
 
 async function verifySession() {
   const version = ++requestVersion;
-  const token = window.sessionStorage.getItem(TOKEN_KEY);
-  if (!token) {
-    publish({ user: null, status: "anonymous", error: null });
-    return;
-  }
-
   publish({ user: null, status: "loading", error: null });
   try {
+    if (!getAccessToken()) {
+      const token = await refreshAccessToken();
+      if (!token) {
+        if (version === requestVersion) {
+          publish({ user: null, status: "anonymous", error: null });
+        }
+        return;
+      }
+    }
+
     const user = await api.currentUser();
     if (version === requestVersion) {
       publish({ user, status: "authenticated", error: null });
@@ -69,7 +80,7 @@ async function verifySession() {
   } catch (cause) {
     if (version !== requestVersion) return;
     if (cause instanceof ApiError && cause.status === 401) {
-      window.sessionStorage.removeItem(TOKEN_KEY);
+      clearAccessToken();
       publish({ user: null, status: "anonymous", error: null });
       return;
     }
@@ -86,7 +97,7 @@ async function verifySession() {
 
 async function login(email: string, password: string): Promise<User> {
   const { access_token: token } = await api.login({ email, password });
-  window.sessionStorage.setItem(TOKEN_KEY, token);
+  setAccessToken(token);
   const version = ++requestVersion;
   publish({ user: null, status: "loading", error: null });
   try {
@@ -98,7 +109,7 @@ async function login(email: string, password: string): Promise<User> {
   } catch (cause) {
     if (version === requestVersion) {
       if (cause instanceof ApiError && cause.status === 401) {
-        window.sessionStorage.removeItem(TOKEN_KEY);
+        clearAccessToken();
         publish({ user: null, status: "anonymous", error: null });
       } else {
         publish({
@@ -115,15 +126,38 @@ async function login(email: string, password: string): Promise<User> {
   }
 }
 
-function logout() {
+async function logout(): Promise<void> {
   requestVersion += 1;
-  window.sessionStorage.removeItem(TOKEN_KEY);
+  clearAccessToken();
   publish({ user: null, status: "anonymous", error: null });
+  try {
+    await api.logout();
+  } catch (cause) {
+    publish({
+      user: null,
+      status: "error",
+      error:
+        cause instanceof Error
+          ? cause.message
+          : "You were signed out locally, but the server could not revoke the session.",
+    });
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
+    const handleSessionExpired = () => {
+      requestVersion += 1;
+      publish({ user: null, status: "anonymous", error: null });
+    };
+    window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, handleSessionExpired);
     void verifySession();
+    return () => {
+      window.removeEventListener(
+        AUTH_SESSION_EXPIRED_EVENT,
+        handleSessionExpired,
+      );
+    };
   }, []);
 
   return children;

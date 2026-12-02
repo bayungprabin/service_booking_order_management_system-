@@ -22,6 +22,8 @@ services:
         generateValue: true
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "30"
       - key: MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT
         value: "3"
       - key: CANCELLATION_MIN_HOURS_BEFORE_START
