@@ -14,11 +14,65 @@ import type {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
 const TOKEN_KEY = "service-booking-token";
+export const AUTH_SESSION_EXPIRED_EVENT = "auth:session-expired";
+const AUTH_ENDPOINTS_WITHOUT_REFRESH = new Set([
+  "/auth/login",
+  "/auth/register",
+  "/auth/token",
+  "/auth/refresh",
+  "/auth/logout",
+]);
+let refreshInFlight: Promise<string | null> | null = null;
 
 export function getAccessToken(): string | null {
   return typeof window === "undefined"
     ? null
     : window.sessionStorage.getItem(TOKEN_KEY);
+}
+
+export function setAccessToken(token: string): void {
+  window.sessionStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearAccessToken(notify = false): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(TOKEN_KEY);
+  if (notify) {
+    window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
+  }
+}
+
+export async function refreshAccessToken(): Promise<string | null> {
+  if (refreshInFlight) return refreshInFlight;
+  if (!API_BASE_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+  }
+
+  const refreshing = (async () => {
+    const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (response.status === 401) {
+      clearAccessToken(true);
+      return null;
+    }
+
+    const result = await readResponse<{ access_token: string }>(response);
+    setAccessToken(result.access_token);
+    return result.access_token;
+  })();
+  refreshInFlight = refreshing;
+
+  try {
+    return await refreshing;
+  } finally {
+    if (refreshInFlight === refreshing) {
+      refreshInFlight = null;
+    }
+  }
 }
 
 export function bookingEventsUrl(audience: "admin" | "customer"): string | null {
@@ -61,6 +115,26 @@ async function request<T>(
   }
 
   const token = getAccessToken();
+  let response = await sendRequest(path, init, token);
+  if (response.status === 401 && !AUTH_ENDPOINTS_WITHOUT_REFRESH.has(path)) {
+    const currentToken = getAccessToken();
+    const replacement =
+      currentToken && token !== currentToken
+        ? currentToken
+        : await refreshAccessToken();
+    if (replacement) {
+      response = await sendRequest(path, init, replacement);
+    }
+  }
+
+  return readResponse<T>(response);
+}
+
+async function sendRequest(
+  path: string,
+  init: RequestInit,
+  token: string | null,
+): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
 
@@ -74,9 +148,14 @@ async function request<T>(
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers,
+    credentials: "include",
     cache: "no-store",
   });
 
+  return response;
+}
+
+async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let problem: ApiProblem;
     try {
@@ -133,6 +212,8 @@ export const api = {
       method: "POST",
       body: jsonBody(payload),
     }),
+
+  logout: () => request<void>("/auth/logout", { method: "POST" }),
 
   currentUser: () => request<User>("/auth/me"),
 

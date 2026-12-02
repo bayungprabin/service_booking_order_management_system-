@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-signing-key-with-32-bytes")
@@ -189,6 +190,24 @@ def test_database_url_uses_psycopg_and_preserves_ssl_query() -> None:
     assert settings.database_url == (
         "postgresql+psycopg://booking:secret@db.example.com/booking?sslmode=require"
     )
+
+
+def test_refresh_token_expiry_defaults_to_thirty_days_and_must_be_positive() -> None:
+    required_settings = {
+        "app_name": "Test API",
+        "environment": "test",
+        "log_level": "INFO",
+        "database_url": "sqlite+pysqlite://",
+        "cors_origins": "",
+        "jwt_secret_key": "a" * 32,
+        "access_token_expire_minutes": 30,
+        "max_bookings_per_service_per_time_slot": 3,
+        "cancellation_min_hours_before_start": 2,
+    }
+
+    assert Settings(_env_file=None, **required_settings).refresh_token_expire_days == 30
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, **required_settings, refresh_token_expire_days=0)
 
 
 def test_settings_fail_clearly_when_database_url_is_missing(

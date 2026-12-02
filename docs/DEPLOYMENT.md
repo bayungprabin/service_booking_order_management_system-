@@ -15,6 +15,7 @@ Set the following variables in the Render service.
 | `CORS_ORIGINS` | Comma-separated browser origins allowed to call the API. It can be empty until Vercel is deployed. |
 | `SECRET_KEY` | At least 32 characters used to sign access tokens. Render generates this value in `render.yaml`. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime in minutes. |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | Refresh-token lifetime in days. Defaults to `30`. |
 | `MAX_BOOKINGS_PER_SERVICE_PER_TIME_SLOT` | Maximum active bookings for a service and time slot. |
 | `CANCELLATION_MIN_HOURS_BEFORE_START` | Minimum hours before a booking when a customer can cancel. |
 | `WEB_CONCURRENCY` | Gunicorn worker count. The Blueprint sets this to one. |
@@ -46,7 +47,7 @@ Follow these steps in order.
 2. **Create the Render backend.** In the Render Dashboard, create a Blueprint from this repository and use [render.yaml](../render.yaml). Set `DATABASE_URL` to the database's internal connection URL. Keep `CORS_ORIGINS` empty for now. Enter the demo email addresses and passwords when Render prompts for the `sync: false` values. Render generates `SECRET_KEY`. Deploy the service and wait for `/health` to pass. The container applies `alembic upgrade head` before it starts Gunicorn.
 3. **Seed demo data.** The Blueprint's `initialDeployHook` runs `python -m app.seed_demo` after the backend's first successful deployment. Confirm that the deploy output reports the number of created users and services. The hook runs only once. To run the command again, use the Shell page for a paid Render web service. Free Render web services do not provide dashboard Shell access.
 4. **Create the Vercel frontend.** In the Vercel Dashboard, import the repository and set the project root directory to `frontend`. Add `NEXT_PUBLIC_API_URL` with the Render backend's public base URL, without a trailing slash. Add it to the Production environment before the first build, then deploy. Vercel uses Next.js routing for nested pages such as `/admin/bookings`; no SPA rewrite file is needed.
-5. **Allow the deployed frontend in CORS.** In the Render Dashboard, open the backend's environment variables. Set `CORS_ORIGINS` to the exact Vercel origin, including `https://` and excluding any path or trailing slash. Save the change and wait for Render to redeploy.
+5. **Allow the deployed frontend in CORS.** In the Render Dashboard, open the backend's environment variables. Set `CORS_ORIGINS` to the exact Vercel origin, including `https://` and excluding any path or trailing slash. Refresh and logout requests also validate this origin because they use the HttpOnly refresh cookie. Save the change and wait for Render to redeploy.
 
 The backend accepts `postgres://` and `postgresql://` URLs and selects psycopg 3. It preserves query parameters such as `sslmode=require`. Use the connection URL supplied by Render. If your database provider requires SSL, include its required SSL query parameter.
 
